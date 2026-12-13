@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DJI Action 4 — AI LiDAR & Depth Viewer</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --border: #252b3b;
+      --text: #f3f5f8;
+      --muted: #9aa4b8;
+      --accent: #00e5a3;
+      --accent2: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #152238 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 229, 163, 0.12);
+      border: 1px solid rgba(0, 229, 163, 0.35);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .subtitle { font-size: 1.15rem; color: var(--muted); max-width: 680px; margin-bottom: 32px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 48px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 24px; border-radius: 12px; font-weight: 600; font-size: 15px;
+      text-decoration: none; transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: 0.94; }
+    .btn-primary { background: var(--accent); color: #05130e; }
+    .btn-secondary { background: var(--accent2); color: #ffffff; }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 48px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+    .steps {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px; margin-bottom: 40px;
+    }
+    .steps h2 { font-size: 1.35rem; margin-bottom: 16px; }
+    .steps ol { padding-left: 20px; color: var(--muted); }
+    .steps li { margin-bottom: 10px; }
+    code {
+      background: #0d1017; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid var(--border); color: var(--accent); font-size: 0.9em;
+    }
+    footer { color: var(--muted); font-size: 0.85rem; text-align: center; padding-top: 24px; border-top: 1px solid var(--border); }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">v1.0.0 · DJI Osmo Action 4 · Apple Silicon &amp; Android</span>
+    <h1>DJI Action 4 — AI LiDAR &amp; Depth</h1>
+    <p class="subtitle">
+      Transformez le flux vidéo USB-C (Webcam UVC) de votre <strong>DJI Osmo Action 4</strong> en vue
+      <strong>LiDAR Noir &amp; Blanc</strong>, <strong>Heatmap thermique</strong> et <strong>Profondeur Couleur</strong>
+      en temps réel grâce à l'IA (Depth Anything V2 sur Apple Silicon MPS) et sur Android.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.0.0/DJI-Action4-LiDAR-v1.0.0-macOS.dmg">
+        Télécharger pour macOS (.dmg)
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.0.0/DJI-Action4-LiDAR-v1.0.0.apk">
+        Télécharger APK Android (.apk)
+      </a>
+      <a class="btn btn-outline" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/latest">
+        Toutes les Releases
+      </a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1 · LiDAR Noir &amp; Blanc</h3>
+        <p>Carte de profondeur monochrome contrastée avec lignes de niveaux iso-profondeur et grille de balayage façon scanner LiDAR.</p>
+      </div>
+      <div class="card">
+        <h3>2 · Heatmap Thermique</h3>
+        <p>Visualisation fausse couleur de la distance en palettes <code>INFERNO</code> et <code>TURBO</code> en temps réel.</p>
+      </div>
+      <div class="card">
+        <h3>3 · Couleur + Profondeur</h3>
+        <p>Superposition directe du flux caméra original avec la carte de profondeur IA.</p>
+      </div>
+      <div class="card">
+        <h3>4 · Grille 2×2 (macOS)</h3>
+        <p>Affiche simultanément les 4 vues (RGB, LiDAR N&amp;B, Heatmap, Couleur+Profondeur) avec accélération GPU MPS.</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <h2>Démarrage rapide avec DJI Osmo Action 4</h2>
+      <ol>
+        <li>Branchez la <strong>DJI Osmo Action 4</strong> en <strong>USB-C</strong> au Mac et sélectionnez <strong>Webcam</strong> sur l'écran de la caméra.</li>
+        <li>Ouvrez <code>DJI Action 4 LiDAR.app</code> (depuis le <code>.dmg</code>) ou lancez <code>python app.py</code>.</li>
+        <li>Utilisez les touches <code>1</code>–<code>4</code> pour changer de mode, <code>H</code> pour la palette Heatmap, <code>C</code> pour changer de caméra, <code>S</code> pour capturer une image.</li>
+      </ol>
+    </div>
+
+    <footer>
+      <a href="https://github.com/leobillan/dji-action4-lidar-depth">github.com/leobillan/dji-action4-lidar-depth</a> · Open Source MIT
+    </footer>
+  </div>
+</body>
+</html>
