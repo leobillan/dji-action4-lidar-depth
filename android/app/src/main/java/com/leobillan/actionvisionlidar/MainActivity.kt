@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var cameraPreview: PreviewView
     private lateinit var lidarOverlay: LidarOverlayView
     private lateinit var glPointCloud: PointCloudGLView
+    private lateinit var roomCompass: RoomCompassView
     private lateinit var tvStatsBadge: TextView
     private lateinit var tvScanHint: TextView
     private lateinit var tvYoloBadge: TextView
@@ -80,6 +81,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         cameraPreview = findViewById(R.id.cameraPreview)
         lidarOverlay = findViewById(R.id.lidarOverlay)
         glPointCloud = findViewById(R.id.glPointCloud)
+        roomCompass = findViewById(R.id.roomCompass)
         tvStatsBadge = findViewById(R.id.tvStatsBadge)
         tvScanHint = findViewById(R.id.tvScanHint)
         tvYoloBadge = findViewById(R.id.tvYoloBadge)
@@ -173,6 +175,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             glPointCloud.clearPoints()
             glPointCloud.resetCamera()
             visitedSectors.fill(false)
+            roomCompass.updateCoverage(visitedSectors, 0f)
             lastCaptureYawDeg = -999f
             tvStatsBadge.text = "0° • 0 pts"
         }
@@ -214,6 +217,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             tabLidarYolo.background = null
             tabLidarYolo.setTextColor(ContextCompat.getColor(this, R.color.oneui_text_secondary))
             glPointCloud.visibility = View.VISIBLE
+            roomCompass.visibility = View.VISIBLE
             lidarOverlay.visibility = View.GONE
             cameraPreview.visibility = View.INVISIBLE
             tvScanHint.visibility = View.VISIBLE
@@ -223,6 +227,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             tab3dScan.background = null
             tab3dScan.setTextColor(ContextCompat.getColor(this, R.color.oneui_text_secondary))
             glPointCloud.visibility = View.GONE
+            roomCompass.visibility = View.GONE
             lidarOverlay.visibility = View.VISIBLE
             cameraPreview.visibility = View.VISIBLE
             tvScanHint.visibility = View.GONE
@@ -302,6 +307,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             val normDeg = ((yawDeg % 360f) + 360f) % 360f
             val sector = (normDeg / 10f).toInt().coerceIn(0, 35)
             visitedSectors[sector] = true
+            roomCompass.updateCoverage(visitedSectors, normDeg)
 
             // Project downsampled depth frame into 360 world coordinates using phone gyro yaw/pitch
             val step = 4

@@ -120,6 +120,13 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
+        <com.leobillan.actionvisionlidar.RoomCompassView
+            android:id="@+id/roomCompass"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp" />
+
         <TextView
             android:id="@+id/tvScanHint"
             android:layout_width="wrap_content"
