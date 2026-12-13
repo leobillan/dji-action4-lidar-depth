@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DJI Action 4 — AI LiDAR & Depth Viewer</title>
+  <title>DJI Action 4 — LiDAR &amp; Depth Viewer</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -22,104 +22,123 @@
       line-height: 1.6;
       min-height: 100vh;
     }
-    .container { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+    .container { max-width: 920px; margin: 0 auto; padding: 48px 24px; }
+    .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 32px; }
+    .hero-top { display: flex; align-items: center; gap: 18px; }
+    .logo { width: 72px; height: 72px; border-radius: 18px; flex-shrink: 0; }
     .badge {
       display: inline-block;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: rgba(0, 229, 163, 0.12);
       border: 1px solid rgba(0, 229, 163, 0.35);
       color: var(--accent);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      margin-bottom: 18px;
     }
-    h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
-    .subtitle { font-size: 1.15rem; color: var(--muted); max-width: 680px; margin-bottom: 32px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 48px; }
+    h1 { font-size: clamp(1.8rem, 4.2vw, 2.9rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .subtitle { font-size: 1.05rem; color: var(--muted); max-width: 660px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
     .btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 14px 24px; border-radius: 12px; font-weight: 600; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 15px;
       text-decoration: none; transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .btn:hover { transform: translateY(-2px); opacity: 0.94; }
     .btn-primary { background: var(--accent); color: #05130e; }
     .btn-secondary { background: var(--accent2); color: #ffffff; }
     .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 48px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 36px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 22px;
+      padding: 20px;
     }
-    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; color: var(--text); }
     .card p { font-size: 0.92rem; color: var(--muted); }
     .steps {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 28px; margin-bottom: 40px;
+      padding: 24px; margin-bottom: 36px;
     }
-    .steps h2 { font-size: 1.35rem; margin-bottom: 16px; }
+    .steps h2 { font-size: 1.25rem; margin-bottom: 14px; }
     .steps ol { padding-left: 20px; color: var(--muted); }
     .steps li { margin-bottom: 10px; }
     code {
       background: #0d1017; padding: 2px 7px; border-radius: 6px;
-      border: 1px solid var(--border); color: var(--accent); font-size: 0.9em;
+      border: 1px solid var(--border); color: var(--accent); font-size: 0.88em;
+      word-break: break-word;
     }
     footer { color: var(--muted); font-size: 0.85rem; text-align: center; padding-top: 24px; border-top: 1px solid var(--border); }
     footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 640px) {
+      .container { padding: 28px 16px; }
+      .hero-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .logo { width: 60px; height: 60px; border-radius: 15px; }
+      .cta-row { flex-direction: column; }
+      .btn { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+      .steps { padding: 18px; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <span class="badge">v1.0.0 · DJI Osmo Action 4 · Apple Silicon &amp; Android</span>
-    <h1>DJI Action 4 — AI LiDAR &amp; Depth</h1>
-    <p class="subtitle">
-      Transformez le flux vidéo USB-C (Webcam UVC) de votre <strong>DJI Osmo Action 4</strong> en vue
-      <strong>LiDAR Noir &amp; Blanc</strong>, <strong>Heatmap thermique</strong> et <strong>Profondeur Couleur</strong>
-      en temps réel grâce à l'IA (Depth Anything V2 sur Apple Silicon MPS) et sur Android.
-    </p>
+    <div class="hero">
+      <div class="hero-top">
+        <img class="logo" src="https://raw.githubusercontent.com/leobillan/dji-action4-lidar-depth/main/assets/logo.png" alt="DJI Action 4 LiDAR logo" />
+        <div>
+          <span class="badge">v1.0.0 · macOS Apple Silicon &amp; Android</span>
+          <h1>DJI Action 4 — LiDAR &amp; Depth</h1>
+        </div>
+      </div>
+      <p class="subtitle">
+        Connect your <strong>DJI Osmo Action 4</strong> over USB-C in Webcam mode and turn the live feed into a
+        monochrome LiDAR scanner, thermal heatmap, and depth overlay. Powered locally by Depth Anything V2 on Apple Silicon Metal (MPS), plus a standalone Android APK.
+      </p>
+    </div>
 
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.0.0/DJI-Action4-LiDAR-v1.0.0-macOS.dmg">
-        Télécharger pour macOS (.dmg)
+        Download for macOS (.dmg)
       </a>
       <a class="btn btn-secondary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.0.0/DJI-Action4-LiDAR-v1.0.0.apk">
-        Télécharger APK Android (.apk)
+        Download Android (.apk)
       </a>
-      <a class="btn btn-outline" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/latest">
-        Toutes les Releases
+      <a class="btn btn-outline" href="https://github.com/leobillan/dji-action4-lidar-depth">
+        View on GitHub
       </a>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h3>1 · LiDAR Noir &amp; Blanc</h3>
-        <p>Carte de profondeur monochrome contrastée avec lignes de niveaux iso-profondeur et grille de balayage façon scanner LiDAR.</p>
+        <h3>1 · LiDAR B&amp;W</h3>
+        <p>Monochrome depth map with crisp iso-depth contour rings and a subtle scanline grid.</p>
       </div>
       <div class="card">
-        <h3>2 · Heatmap Thermique</h3>
-        <p>Visualisation fausse couleur de la distance en palettes <code>INFERNO</code> et <code>TURBO</code> en temps réel.</p>
+        <h3>2 · Thermal Heatmap</h3>
+        <p>Real-time distance heatmap with switchable <code>INFERNO</code> and <code>TURBO</code> color palettes.</p>
       </div>
       <div class="card">
-        <h3>3 · Couleur + Profondeur</h3>
-        <p>Superposition directe du flux caméra original avec la carte de profondeur IA.</p>
+        <h3>3 · Color + Depth</h3>
+        <p>Live blend of the original camera picture and estimated depth map.</p>
       </div>
       <div class="card">
-        <h3>4 · Grille 2×2 (macOS)</h3>
-        <p>Affiche simultanément les 4 vues (RGB, LiDAR N&amp;B, Heatmap, Couleur+Profondeur) avec accélération GPU MPS.</p>
+        <h3>4 · 2×2 Split Grid (macOS)</h3>
+        <p>Watch RGB, LiDAR B&amp;W, Heatmap, and Color+Depth side by side in one window.</p>
       </div>
     </div>
 
     <div class="steps">
-      <h2>Démarrage rapide avec DJI Osmo Action 4</h2>
+      <h2>Getting started</h2>
       <ol>
-        <li>Branchez la <strong>DJI Osmo Action 4</strong> en <strong>USB-C</strong> au Mac et sélectionnez <strong>Webcam</strong> sur l'écran de la caméra.</li>
-        <li>Ouvrez <code>DJI Action 4 LiDAR.app</code> (depuis le <code>.dmg</code>) ou lancez <code>python app.py</code>.</li>
-        <li>Utilisez les touches <code>1</code>–<code>4</code> pour changer de mode, <code>H</code> pour la palette Heatmap, <code>C</code> pour changer de caméra, <code>S</code> pour capturer une image.</li>
+        <li>Plug your <strong>DJI Osmo Action 4</strong> into your Mac with a USB-C cable and tap <strong>Webcam</strong> on the camera screen.</li>
+        <li>Open <code>DJI Action 4 LiDAR.app</code> from the <code>.dmg</code> — no Terminal window required.</li>
+        <li>Pick your camera in the device selector, choose a starting mode, and hit <strong>Démarrer la vue LiDAR</strong>.</li>
       </ol>
     </div>
 
     <footer>
-      <a href="https://github.com/leobillan/dji-action4-lidar-depth">github.com/leobillan/dji-action4-lidar-depth</a> · Open Source MIT
+      <a href="https://github.com/leobillan/dji-action4-lidar-depth">github.com/leobillan/dji-action4-lidar-depth</a> · MIT License
     </footer>
   </div>
 </body>
