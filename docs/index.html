@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ActionVision LiDAR — Native macOS &amp; Web 3D LiDAR + YOLOv8</title>
+  <title>ActionVision LiDAR — macOS, Android One UI &amp; Web 3D LiDAR + YOLOv8</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <style>
     :root {
@@ -13,6 +13,7 @@
       --text: #f5f7fc;
       --muted: #98a2b7;
       --accent: #6c5ce7;
+      --oneui: #3e91ff;
       --cyan: #00d2ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -96,7 +97,7 @@
       margin-bottom: 16px;
     }
     .subtitle {
-      max-width: 680px;
+      max-width: 700px;
       margin: 0 auto 28px;
       color: var(--muted);
       font-size: clamp(15px, 2.2vw, 18px);
@@ -113,7 +114,7 @@
       justify-content: center;
       gap: 8px;
       padding: 13px 22px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-weight: 600;
       font-size: 15px;
       text-decoration: none;
@@ -125,6 +126,10 @@
     .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.09); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #4834d4);
+      border-color: rgba(255,255,255,0.2);
+    }
+    .btn-android {
+      background: linear-gradient(135deg, var(--oneui), #1b6fe8);
       border-color: rgba(255,255,255,0.2);
     }
     .btn-web {
@@ -146,7 +151,7 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 20px;
       padding: 20px;
     }
     .card h3 {
@@ -162,7 +167,7 @@
       margin-top: 44px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 24px;
     }
     .section h2 {
@@ -209,41 +214,41 @@
 
     <section class="hero">
       <img class="hero-logo" src="assets/logo.png" alt="ActionVision LiDAR Logo" />
-      <div class="pill">v3.0.0 • Native SwiftUI + SceneKit + CoreML • macOS &amp; Web</div>
-      <h1>Real-Time 3D LiDAR Point Cloud &amp; YOLOv8 Depth Vision</h1>
+      <div class="pill">v3.1.0 • Native macOS (SwiftUI) • Android (One UI 360° Room Scan) • WebGL 3D</div>
+      <h1>Real-Time 3D LiDAR Point Cloud, 360° Room Scan &amp; YOLOv8</h1>
       <p class="subtitle">
-        Turn your DJI Osmo Action 4 (UVC / USB-C) or Mac camera into an interactive 3D LiDAR scanner with 32 sensor visualization modes, Depth Anything V2 CoreML depth estimation, and YOLOv8n object distance tracking.
+        Turn your DJI Osmo Action 4, Mac camera, or Samsung Galaxy into an interactive 3D LiDAR scanner with 32 sensor visualization modes, on-device AI depth, and YOLOv8n object distance tracking.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.0.0/ActionVision-LiDAR-v3.0.0-macOS.dmg">
-          Download for macOS (.dmg)
+        <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.1.0/ActionVision-LiDAR-v3.0.0-macOS.dmg">
+          Download macOS (.dmg)
+        </a>
+        <a class="btn btn-android" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.1.0/ActionVision-LiDAR-v3.1.0-OneUI.apk">
+          Download Android One UI (.apk)
         </a>
         <a class="btn btn-web" href="viewer.html">
           Open WebGL 3D Viewer
         </a>
-        <a class="btn" href="https://github.com/leobillan/dji-action4-lidar-depth">
-          Source Code
-        </a>
       </div>
-      <p class="note">Apple Silicon (macOS 14+) • Pure native SwiftUI &amp; Metal/SceneKit • Zero Python or Terminal</p>
+      <p class="note">macOS 14+ Apple Silicon • Android 8.0+ (Samsung One UI portrait + 360° gyro AI room scan) • Any modern browser</p>
     </section>
 
     <section class="grid">
       <div class="card">
+        <h3>360° AI Room Scan (Android One UI)</h3>
+        <p>Portrait Samsung One UI design with squircle controls and pill buttons. Tap <strong>Start 3D Room Scan</strong> and slowly turn 360° to fuse MiDaS AI depth + gyroscope orientation into a live 3D room cloud.</p>
+      </div>
+      <div class="card">
         <h3>Interactive 3D Point Cloud</h3>
-        <p>Orbit, pan, and zoom freely inside a live 60 FPS SceneKit 3D point cloud reconstructed from every frame, plus one-click <code>.PLY</code> export.</p>
+        <p>Orbit, pan, and zoom freely inside a live 60 FPS 3D point cloud (SceneKit on Mac, OpenGL ES 3.0 on Android, WebGL in browser), plus one-click <code>.PLY</code> export.</p>
       </div>
       <div class="card">
         <h3>32 Real LiDAR Sensor Modes</h3>
-        <p>Switch between Crisp B&amp;W LiDAR, Velodyne 64-Beam, Livox Rosette, Hesai Elevation, Topo Contours, Surface Normals, SLAM Features, and 8 3D Cloud shaders.</p>
+        <p>Switch between Crisp B&amp;W LiDAR, Velodyne 64-Beam, Livox Rosette, Hesai Elevation, Topo Contours, Surface Normals, SLAM Features, and 3D Cloud shaders.</p>
       </div>
       <div class="card">
         <h3>YOLOv8n + Metric Distance</h3>
-        <p>On-device CoreML YOLOv8n object detection fused with Depth Anything V2 estimates per-object bounding boxes and live distance in meters.</p>
-      </div>
-      <div class="card">
-        <h3>Browser WebGL 3D Mode</h3>
-        <p>Launch the WebGL 3D viewer directly in Chrome or Safari with live camera selection—no installation required.</p>
+        <p>On-device CoreML (macOS) &amp; TFLite (Android) YOLOv8n object detection fused with AI depth estimates per-object bounding boxes and live distance in meters.</p>
       </div>
     </section>
 
@@ -273,7 +278,7 @@
     </section>
 
     <footer>
-      <p>ActionVision LiDAR v3.0.0 • <a href="https://github.com/leobillan/dji-action4-lidar-depth">leobillan/dji-action4-lidar-depth</a></p>
+      <p>ActionVision LiDAR v3.1.0 • <a href="https://github.com/leobillan/dji-action4-lidar-depth">leobillan/dji-action4-lidar-depth</a></p>
     </footer>
   </div>
 </body>
