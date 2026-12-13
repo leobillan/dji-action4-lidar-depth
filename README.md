@@ -1,41 +1,31 @@
-<p align="center">
-  <img src="assets/logo.png" width="112" height="112" alt="DJI Action 4 LiDAR" />
-</p>
-
-<h1 align="center">DJI Action 4 — LiDAR, 3D Point Cloud &amp; YOLO</h1>
+# ActionVision LiDAR
 
 <p align="center">
-  Standalone macOS &amp; Android app that turns your DJI Osmo Action 4 USB-C webcam feed into a real-time monochrome LiDAR scanner, thermal heatmap, 3D robotics point cloud, and YOLOv8n object + distance detector.
+  <img src="docs/assets/logo.png" width="96" alt="ActionVision LiDAR Logo" />
 </p>
 
-<p align="center">
-  <a href="https://leobillan.github.io/dji-action4-lidar-depth/">Website</a> ·
-  <a href="https://github.com/leobillan/dji-action4-lidar-depth/releases/latest">Download macOS (.dmg) &amp; Android (.apk)</a>
-</p>
+**Native macOS (SwiftUI + SceneKit + CoreML) &amp; WebGL 3D LiDAR Point Cloud + YOLOv8n Object Distance Tracking for DJI Osmo Action 4 &amp; Mac Cameras.**
+
+- **Website &amp; WebGL 3D Viewer:** https://leobillan.github.io/dji-action4-lidar-depth/
+- **Direct Web 3D Viewer:** https://leobillan.github.io/dji-action4-lidar-depth/viewer.html
+- **Latest macOS Release (`v3.0.0`):** https://github.com/leobillan/dji-action4-lidar-depth/releases/tag/v3.0.0
 
 ---
 
-## What it does
+## Features (v3.0.0 — macOS &amp; Web)
 
-Plug your **DJI Osmo Action 4** into your Mac over USB-C and switch it to **Webcam** mode. The app opens directly with a graphical device selector (no Terminal window, no local Python setup required) and runs **Depth Anything V2 Small** + **YOLOv8n** on Apple Silicon Metal (MPS).
+- **Pure Native macOS App:** Built with SwiftUI, SceneKit, AVFoundation, and CoreML (`macOS 14+`, Apple Silicon). Zero Python, zero Terminal, zero embedded webviews.
+- **Interactive 3D LiDAR Point Cloud:** Drag to orbit, scroll/pinch to zoom, pan in 3D space, adjust Z-depth &amp; point size, and export frames to `.PLY`.
+- **32 LiDAR &amp; Sensor Modes:** Crisp B&amp;W LiDAR, Velodyne 64-Beam, Ouster OS1 Grid, Livox Rosette, Hesai Elevation, Waymo 3D Cloud, Topo Contours, Surface Normals, SLAM Features, and 8 interactive 3D point cloud modes.
+- **On-Device CoreML AI:** Runs `DepthAnythingV2SmallF16P8.mlmodelc` + `yolov8n.mlmodelc` in real time to label detected objects with estimated metric distance (`m`).
+- **Automatic Camera Detection:** Auto-selects `OsmoAction4` over USB-C UVC or lets you switch between any connected camera.
 
-On Android, the native APK runs a fast real-time depth, heatmap, and top-down LiDAR point cloud radar directly on the live camera feed.
+## Building from Source (macOS)
 
-### Visualization modes
-- **1 · LiDAR B&W** — High-contrast monochrome depth map with iso-depth contour rings and scanline grid.
-- **2 · Thermal Heatmap** — False-color distance map with `INFERNO` and `TURBO` palettes.
-- **3 · Color + Depth** — Live blend of the original camera feed and depth map.
-- **4 · 2×2 Split Grid (macOS)** — RGB+YOLO, LiDAR B&W, Heatmap, and 3D Point Cloud side by side.
-- **5 · Robot 3D Point Cloud** — Top-down Bird's-Eye-View LiDAR radar with `1m`–`5m` range rings, closest-obstacle readout, YOLO object markers, and one-click `.PLY` 3D point cloud export.
-- **YOLO Object + Distance (macOS)** — Toggleable YOLOv8n detection displaying each object's label and estimated distance in meters.
-
-## Quick start
-
-### macOS (Apple Silicon — Standalone App)
-1. Download **`DJI-Action4-LiDAR-v1.1.0-macOS.dmg`** from [Releases](https://github.com/leobillan/dji-action4-lidar-depth/releases/latest) and drag **DJI Action 4 LiDAR.app** into **Applications**.
-2. Connect your DJI Osmo Action 4 via USB-C and choose **Webcam** on the camera screen.
-3. Open **DJI Action 4 LiDAR**, pick your camera from the dropdown, and click **Start LiDAR View**.
-
-### Android
-1. Download **`DJI-Action4-LiDAR-v1.1.0.apk`** from [Releases](https://github.com/leobillan/dji-action4-lidar-depth/releases/latest).
-2. Install the APK, grant camera permission, and switch between `LiDAR`, `Heat`, `Color`, and `3D Cloud` from the bottom bar.
+```bash
+swiftc -O -parse-as-library macos/Sources/ActionVisionApp.swift \
+  -o ActionVisionLiDAR \
+  -framework AppKit -framework AVFoundation -framework CoreImage \
+  -framework CoreMedia -framework CoreVideo -framework CoreML \
+  -framework SceneKit -framework SwiftUI -framework Vision
+```

@@ -3,146 +3,277 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ActionVision LiDAR — DJI Action 4 Native macOS &amp; Android App</title>
-  <meta name="description" content="ActionVision LiDAR turns your DJI Osmo Action 4 USB-C webcam feed into a real-time monochrome LiDAR scanner, thermal heatmap, 3D robotics point cloud, and Vision object detector on macOS (native SwiftUI) and Android." />
-  <meta property="og:title" content="ActionVision LiDAR — DJI Action 4" />
-  <meta property="og:description" content="Native SwiftUI macOS app (1.9 MB) &amp; Android APK for real-time LiDAR depth, heatmap, and 3D point cloud from DJI Osmo Action 4." />
-  <meta property="og:image" content="https://raw.githubusercontent.com/leobillan/dji-action4-lidar-depth/main/assets/logo.png" />
+  <title>ActionVision LiDAR — Native macOS &amp; Web 3D LiDAR + YOLOv8</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #141822;
-      --border: #252b3b;
-      --text: #f3f5f8;
-      --muted: #9aa4b8;
-      --accent: #00e5a3;
-      --accent2: #3b82f6;
+      --bg: #08090e;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f5f7fc;
+      --muted: #98a2b7;
+      --accent: #6c5ce7;
+      --cyan: #00d2ff;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 20% 0%, #152238 0%, var(--bg) 55%);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(108,92,231,0.22), transparent 60%),
+        radial-gradient(800px 500px at 90% 10%, rgba(0,210,255,0.14), transparent 55%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      line-height: 1.55;
       min-height: 100vh;
     }
-    .container { max-width: 920px; margin: 0 auto; padding: 48px 24px; }
-    .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 32px; }
-    .hero-top { display: flex; align-items: center; gap: 18px; }
-    .logo { width: 72px; height: 72px; border-radius: 18px; flex-shrink: 0; }
-    .badge {
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero {
+      text-align: center;
+      padding: 28px 10px 44px;
+    }
+    .hero-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      margin: 0 auto 20px;
+      display: block;
+      box-shadow: 0 20px 50px rgba(108, 92, 231, 0.35);
+    }
+    .pill {
       display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(0, 229, 163, 0.12);
-      border: 1px solid rgba(0, 229, 163, 0.35);
-      color: var(--accent);
       font-size: 12px;
       font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(0, 210, 255, 0.12);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      color: #8be9ff;
+      margin-bottom: 16px;
     }
-    h1 { font-size: clamp(1.75rem, 4.2vw, 2.85rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-    .subtitle { font-size: 1.05rem; color: var(--muted); max-width: 680px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+    h1 {
+      font-size: clamp(30px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .subtitle {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: clamp(15px, 2.2vw, 18px);
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 15px;
-      text-decoration: none; transition: transform 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--card);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .btn:hover { transform: translateY(-2px); opacity: 0.94; }
-    .btn-primary { background: var(--accent); color: #05130e; }
-    .btn-secondary { background: var(--accent2); color: #ffffff; }
-    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.09); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4834d4);
+      border-color: rgba(255,255,255,0.2);
+    }
+    .btn-web {
+      background: linear-gradient(135deg, #0099cc, #006699);
+      border-color: rgba(255,255,255,0.2);
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 20px;
     }
-    .card h3 { font-size: 1rem; margin-bottom: 6px; color: var(--text); }
-    .card p { font-size: 0.92rem; color: var(--muted); }
-    .steps {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 24px; margin-bottom: 36px;
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
     }
-    .steps h2 { font-size: 1.25rem; margin-bottom: 14px; }
-    .steps ol { padding-left: 20px; color: var(--muted); }
-    .steps li { margin-bottom: 10px; }
-    code {
-      background: #0d1017; padding: 2px 7px; border-radius: 6px;
-      border: 1px solid var(--border); color: var(--accent); font-size: 0.88em;
-      word-break: break-word;
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
     }
-    footer { color: var(--muted); font-size: 0.85rem; text-align: center; padding-top: 24px; border-top: 1px solid var(--border); }
-    footer a { color: var(--accent); text-decoration: none; }
 
-    @media (max-width: 640px) {
-      .container { padding: 28px 16px; }
-      .hero-top { flex-direction: column; align-items: flex-start; gap: 12px; }
-      .logo { width: 60px; height: 60px; border-radius: 15px; }
-      .cta-row { flex-direction: column; }
-      .btn { width: 100%; }
-      .grid { grid-template-columns: 1fr; }
-      .steps { padding: 18px; }
+    .section {
+      margin-top: 44px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
     }
+    .section h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      font-size: 12.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: #d6dcf0;
+    }
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: #b7c2da; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="hero">
-      <div class="hero-top">
-        <img class="logo" src="https://raw.githubusercontent.com/leobillan/dji-action4-lidar-depth/main/assets/logo.png" alt="ActionVision LiDAR logo" />
-        <div>
-          <span class="badge">v2.0.0 · Native SwiftUI macOS (1.9 MB) &amp; Android APK</span>
-          <h1>ActionVision LiDAR</h1>
-        </div>
+  <div class="wrap">
+    <nav>
+      <a class="nav-brand" href="#">
+        <img src="assets/logo.png" alt="ActionVision LiDAR" />
+        <span>ActionVision LiDAR</span>
+      </a>
+      <div class="nav-links">
+        <a href="viewer.html">Live Web 3D Viewer</a>
+        <a href="https://github.com/leobillan/dji-action4-lidar-depth/releases/latest">Releases</a>
+        <a href="https://github.com/leobillan/dji-action4-lidar-depth">GitHub</a>
+        <a href="https://github.com/leobillan/dji-action4-lidar-depth/issues/new">Feedback</a>
       </div>
+    </nav>
+
+    <section class="hero">
+      <img class="hero-logo" src="assets/logo.png" alt="ActionVision LiDAR Logo" />
+      <div class="pill">v3.0.0 • Native SwiftUI + SceneKit + CoreML • macOS &amp; Web</div>
+      <h1>Real-Time 3D LiDAR Point Cloud &amp; YOLOv8 Depth Vision</h1>
       <p class="subtitle">
-        Pure native SwiftUI &amp; AVFoundation app for macOS (1.9 MB, zero Python, zero Terminal) plus a standalone Android APK.
-        Plug your <strong>DJI Osmo Action 4</strong> over USB-C in Webcam mode for 60 FPS LiDAR B&amp;W, thermal heatmap, 3D robotics point cloud, and Vision object + distance tracking.
+        Turn your DJI Osmo Action 4 (UVC / USB-C) or Mac camera into an interactive 3D LiDAR scanner with 32 sensor visualization modes, Depth Anything V2 CoreML depth estimation, and YOLOv8n object distance tracking.
       </p>
-    </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.0.0/ActionVision-LiDAR-v3.0.0-macOS.dmg">
+          Download for macOS (.dmg)
+        </a>
+        <a class="btn btn-web" href="viewer.html">
+          Open WebGL 3D Viewer
+        </a>
+        <a class="btn" href="https://github.com/leobillan/dji-action4-lidar-depth">
+          Source Code
+        </a>
+      </div>
+      <p class="note">Apple Silicon (macOS 14+) • Pure native SwiftUI &amp; Metal/SceneKit • Zero Python or Terminal</p>
+    </section>
 
-    <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v2.0.0/ActionVision-LiDAR-v2.0.0-macOS.dmg">
-        Download macOS App (.dmg · 1.9 MB)
-      </a>
-      <a class="btn btn-secondary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v2.0.0/DJI-Action4-LiDAR-v1.1.0.apk">
-        Download Android (.apk)
-      </a>
-      <a class="btn btn-outline" href="https://github.com/leobillan/dji-action4-lidar-depth">
-        View on GitHub
-      </a>
-    </div>
+    <section class="grid">
+      <div class="card">
+        <h3>Interactive 3D Point Cloud</h3>
+        <p>Orbit, pan, and zoom freely inside a live 60 FPS SceneKit 3D point cloud reconstructed from every frame, plus one-click <code>.PLY</code> export.</p>
+      </div>
+      <div class="card">
+        <h3>32 Real LiDAR Sensor Modes</h3>
+        <p>Switch between Crisp B&amp;W LiDAR, Velodyne 64-Beam, Livox Rosette, Hesai Elevation, Topo Contours, Surface Normals, SLAM Features, and 8 3D Cloud shaders.</p>
+      </div>
+      <div class="card">
+        <h3>YOLOv8n + Metric Distance</h3>
+        <p>On-device CoreML YOLOv8n object detection fused with Depth Anything V2 estimates per-object bounding boxes and live distance in meters.</p>
+      </div>
+      <div class="card">
+        <h3>Browser WebGL 3D Mode</h3>
+        <p>Launch the WebGL 3D viewer directly in Chrome or Safari with live camera selection—no installation required.</p>
+      </div>
+    </section>
 
-    <div class="grid">
-      <div class="card">
-        <h3>1 · Native SwiftUI &amp; 60 FPS</h3>
-        <p>Compiled ARM64 Mach-O binary using AVFoundation, CoreGraphics, and Apple Vision—instant launch, runs on any Apple Silicon Mac.</p>
+    <section class="section">
+      <h2>32 Sensor Visualization Modes Included</h2>
+      <div class="chips">
+        <span class="chip">Crisp B&amp;W LiDAR</span>
+        <span class="chip">B&amp;W Laser Scan</span>
+        <span class="chip">B&amp;W Edge Points</span>
+        <span class="chip">B&amp;W Inverted Depth</span>
+        <span class="chip">Velodyne 64-Beam</span>
+        <span class="chip">Ouster OS1 Grid</span>
+        <span class="chip">Livox Rosette</span>
+        <span class="chip">Hesai Elevation</span>
+        <span class="chip">Waymo 3D Cloud</span>
+        <span class="chip">SLAM Feature Map</span>
+        <span class="chip">Topo Contour Lines</span>
+        <span class="chip">Surface Normals</span>
+        <span class="chip">Voxel Occupancy</span>
+        <span class="chip">Range Rings</span>
+        <span class="chip">Intensity Reflectance</span>
+        <span class="chip">Point Cloud 3D (B&amp;W)</span>
+        <span class="chip">Point Cloud 3D (RGB)</span>
+        <span class="chip">Point Cloud 3D (Velodyne)</span>
+        <span class="chip">+ 14 more modes</span>
       </div>
-      <div class="card">
-        <h3>2 · LiDAR B&amp;W &amp; Heatmap</h3>
-        <p>Real-time monochrome depth map with iso-depth contour rings and switchable <code>INFERNO</code> / <code>TURBO</code> heatmaps.</p>
-      </div>
-      <div class="card">
-        <h3>3 · Robot 3D Point Cloud</h3>
-        <p>Top-down LiDAR radar with live closest-obstacle readout and one-click <code>.PLY</code> 3D point cloud export.</p>
-      </div>
-      <div class="card">
-        <h3>4 · Vision + Feedback</h3>
-        <p>Built-in Apple Vision person/object distance overlay plus one-click GitHub bug/feedback reporting.</p>
-      </div>
-    </div>
-
-    <div class="steps">
-      <h2>Getting started</h2>
-      <ol>
-        <li>Plug your <strong>DJI Osmo Action 4</strong> into your Mac with USB-C and tap <strong>Webcam</strong> on the camera screen.</li>
-        <li>Drag <code>ActionVision LiDAR.app</code> from the <code>.dmg</code> into <strong>Applications</strong> and open it.</li>
-        <li>Select <strong>OsmoAction4</strong> in the native picker and click <strong>Start LiDAR View</strong>.</li>
-      </ol>
-    </div>
+    </section>
 
     <footer>
-      <a href="https://github.com/leobillan/dji-action4-lidar-depth">github.com/leobillan/dji-action4-lidar-depth</a> · MIT License
+      <p>ActionVision LiDAR v3.0.0 • <a href="https://github.com/leobillan/dji-action4-lidar-depth">leobillan/dji-action4-lidar-depth</a></p>
     </footer>
   </div>
 </body>
