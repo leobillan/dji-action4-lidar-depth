@@ -302,7 +302,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             lidarOverlay.updateFrame(outBmp, dets)
         } else if (isScanningRoom) {
             val yawRad = orientationAngles[0]
-            val pitchRad = orientationAngles[1]
             val yawDeg = Math.toDegrees(yawRad.toDouble()).toFloat()
             val normDeg = ((yawDeg % 360f) + 360f) % 360f
             val sector = (normDeg / 10f).toInt().coerceIn(0, 35)

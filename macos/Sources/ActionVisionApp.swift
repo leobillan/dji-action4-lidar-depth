@@ -843,6 +843,9 @@ struct InteractiveSceneView: NSViewRepresentable {
         let view = SCNView()
         view.scene = scene
         view.allowsCameraControl = true
+        view.cameraControlConfiguration.allowsTranslation = true
+        view.preferredFramesPerSecond = 60
+        view.antialiasingMode = .multisampling4X
         view.autoenablesDefaultLighting = false
         view.backgroundColor = NSColor(red: 0.03, green: 0.04, blue: 0.06, alpha: 1.0)
         return view
