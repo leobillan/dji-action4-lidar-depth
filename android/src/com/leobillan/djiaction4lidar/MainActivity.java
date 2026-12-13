@@ -8,12 +8,12 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.hardware.Camera;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
-import android.view.View;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -21,6 +21,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 @SuppressWarnings("deprecation")
@@ -32,7 +33,7 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
     private SurfaceView displaySurface;
     private TextView hudText;
 
-    private int mode = 1; // 1 = LiDAR B&W, 2 = Heatmap, 3 = Color+Depth
+    private int mode = 1; // 1 = LiDAR B&W, 2 = Heatmap, 3 = Color+Depth, 4 = Point Cloud Radar
     private int camIndex = 0;
     private int previewW = 640;
     private int previewH = 480;
@@ -41,6 +42,7 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
     private byte[] depthBuf;
     private long lastTs = 0;
     private float fps = 0f;
+    private final Paint radarPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +51,6 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
 
-        // 1x1 hidden surface required by legacy Camera1 preview on some devices
         hiddenSurface = new SurfaceView(this);
         hiddenSurface.getHolder().addCallback(this);
         root.addView(hiddenSurface, new FrameLayout.LayoutParams(1, 1));
@@ -75,15 +76,16 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER);
-        bar.setBackgroundColor(Color.argb(150, 10, 12, 16));
-        bar.setPadding(12, 10, 12, 10);
+        bar.setBackgroundColor(Color.argb(155, 10, 12, 16));
+        bar.setPadding(10, 10, 10, 10);
 
-        addModeBtn(bar, "1: LiDAR N&B", 1);
-        addModeBtn(bar, "2: Heatmap", 2);
-        addModeBtn(bar, "3: Couleur", 3);
+        addModeBtn(bar, "1: LiDAR", 1);
+        addModeBtn(bar, "2: Heat", 2);
+        addModeBtn(bar, "3: Color", 3);
+        addModeBtn(bar, "4: 3D Cloud", 4);
 
         Button camBtn = new Button(this);
-        camBtn.setText("Caméra");
+        camBtn.setText("Cam");
         camBtn.setOnClickListener(v -> switchCamera());
         bar.addView(camBtn);
 
@@ -110,7 +112,7 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
     private void switchCamera() {
         int n = Camera.getNumberOfCameras();
         if (n <= 1) {
-            Toast.makeText(this, "Une seule caméra détectée", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Single camera only", Toast.LENGTH_SHORT).show();
             return;
         }
         releaseCamera();
@@ -144,7 +146,7 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
         try {
             int n = Camera.getNumberOfCameras();
             if (n == 0) {
-                hudText.setText("Aucune caméra détectée");
+                hudText.setText("No camera detected");
                 return;
             }
             if (camIndex >= n) camIndex = 0;
@@ -168,7 +170,7 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
             camera.setPreviewCallback(this);
             camera.startPreview();
         } catch (IOException | RuntimeException e) {
-            hudText.setText("Erreur caméra: " + e.getMessage());
+            hudText.setText("Camera error: " + e.getMessage());
         }
     }
 
@@ -188,10 +190,10 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
         int h = previewH;
         int frameSize = w * h;
 
-        // Compute fast edge-aware pseudo-depth map from Y plane + vertical perspective prior
+        float minDist = 6.5f;
         for (int y = 0; y < h; y++) {
             int rowOff = y * w;
-            int persp = (y * 90) / h; // lower pixels tend to be closer
+            int persp = (y * 90) / h;
             for (int x = 0; x < w; x++) {
                 int idx = rowOff + x;
                 int lum = data[idx] & 0xFF;
@@ -202,7 +204,6 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
         }
 
         if (mode == 1) {
-            // LiDAR B&W with iso-depth contours & 24px scan grid
             for (int y = 0; y < h; y++) {
                 int rowOff = y * w;
                 boolean gridY = (y % 24 == 0);
@@ -225,13 +226,10 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
                 }
             }
         } else if (mode == 2) {
-            // Inferno-style Heatmap
             for (int i = 0; i < frameSize; i++) {
-                int d = depthBuf[i] & 0xFF;
-                argbBuf[i] = infernoColor(d);
+                argbBuf[i] = infernoColor(depthBuf[i] & 0xFF);
             }
-        } else {
-            // Color + Depth blend (NV21 YUV -> RGB blended with Heatmap)
+        } else if (mode == 3) {
             for (int y = 0; y < h; y++) {
                 int rowOff = y * w;
                 int uvRow = frameSize + (y >> 1) * w;
@@ -247,14 +245,34 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
                     int b = clamp((int) (yVal + 1.732446f * uVal));
 
                     int hCol = infernoColor(depthBuf[idx] & 0xFF);
-                    int hr = (hCol >> 16) & 0xFF;
-                    int hg = (hCol >> 8) & 0xFF;
-                    int hb = hCol & 0xFF;
-
-                    int mr = (r * 55 + hr * 45) / 100;
-                    int mg = (g * 55 + hg * 45) / 100;
-                    int mb = (b * 55 + hb * 45) / 100;
+                    int mr = (r * 55 + ((hCol >> 16) & 0xFF) * 45) / 100;
+                    int mg = (g * 55 + ((hCol >> 8) & 0xFF) * 45) / 100;
+                    int mb = (b * 55 + (hCol & 0xFF) * 45) / 100;
                     argbBuf[idx] = 0xFF000000 | (mr << 16) | (mg << 8) | mb;
+                }
+            }
+        } else {
+            // Mode 4: Top-Down Robot LiDAR Point Cloud
+            Arrays.fill(argbBuf, 0xFF080A0F);
+            float fx = w * 0.55f;
+            float cx = w * 0.5f;
+            float maxZ = 6.5f;
+            float maxX = 3.5f;
+            for (int y = h / 4; y < (h * 4) / 5; y += 3) {
+                int rowOff = y * w;
+                for (int x = 0; x < w; x += 3) {
+                    int d = depthBuf[rowOff + x] & 0xFF;
+                    float norm = d / 255.0f;
+                    float z = 0.40f + (1.0f - norm) * (1.0f - norm) * 6.10f;
+                    if (z < minDist) minDist = z;
+                    float x3d = (x - cx) * z / fx;
+                    int px = (int) ((x3d / maxX) * (w * 0.45f) + w * 0.5f);
+                    int py = (int) (h - 24 - (z / maxZ) * (h - 48));
+                    if (px >= 1 && px < w - 1 && py >= 1 && py < h - 1) {
+                        int col = infernoColor(d);
+                        argbBuf[py * w + px] = col;
+                        argbBuf[py * w + px + 1] = col;
+                    }
                 }
             }
         }
@@ -264,6 +282,18 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
         if (canvas != null) {
             try {
                 canvas.drawBitmap(outBitmap, null, new Rect(0, 0, canvas.getWidth(), canvas.getHeight()), null);
+                if (mode == 4) {
+                    radarPaint.setStyle(Paint.Style.STROKE);
+                    radarPaint.setStrokeWidth(2f);
+                    radarPaint.setColor(Color.rgb(45, 60, 85));
+                    float ox = canvas.getWidth() * 0.5f;
+                    float oy = canvas.getHeight() - 36f;
+                    for (int r = 1; r <= 4; r++) {
+                        float rx = (r / 3.5f) * (canvas.getWidth() * 0.45f);
+                        float ry = (r / 6.5f) * (canvas.getHeight() - 72f);
+                        canvas.drawArc(new RectF(ox - rx, oy - ry, ox + rx, oy + ry), 180, 180, false, radarPaint);
+                    }
+                }
             } finally {
                 displaySurface.getHolder().unlockCanvasAndPost(canvas);
             }
@@ -275,7 +305,7 @@ public class MainActivity extends Activity implements Camera.PreviewCallback, Su
             if (dt > 0) fps = 0.85f * fps + 0.15f * (1f / dt);
         }
         lastTs = now;
-        String modeStr = (mode == 1) ? "LiDAR N&B" : (mode == 2 ? "Heatmap" : "Couleur+Profondeur");
+        String modeStr = (mode == 1) ? "LiDAR N&B" : (mode == 2 ? "Heatmap" : (mode == 3 ? "Couleur" : String.format("3D Cloud (min %.2fm)", minDist)));
         hudText.setText(String.format("%s | %.1f FPS | Cam %d", modeStr, fps, camIndex));
     }
 

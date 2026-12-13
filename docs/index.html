@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DJI Action 4 — LiDAR &amp; Depth Viewer</title>
+  <title>DJI Action 4 — LiDAR, 3D Point Cloud &amp; YOLO</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -36,8 +36,8 @@
       font-size: 12px;
       font-weight: 600;
     }
-    h1 { font-size: clamp(1.8rem, 4.2vw, 2.9rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-    .subtitle { font-size: 1.05rem; color: var(--muted); max-width: 660px; }
+    h1 { font-size: clamp(1.75rem, 4.2vw, 2.85rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .subtitle { font-size: 1.05rem; color: var(--muted); max-width: 680px; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -87,21 +87,21 @@
       <div class="hero-top">
         <img class="logo" src="https://raw.githubusercontent.com/leobillan/dji-action4-lidar-depth/main/assets/logo.png" alt="DJI Action 4 LiDAR logo" />
         <div>
-          <span class="badge">v1.0.0 · macOS Apple Silicon &amp; Android</span>
-          <h1>DJI Action 4 — LiDAR &amp; Depth</h1>
+          <span class="badge">v1.1.0 · Standalone macOS App &amp; Android APK</span>
+          <h1>DJI Action 4 — LiDAR &amp; YOLO</h1>
         </div>
       </div>
       <p class="subtitle">
         Connect your <strong>DJI Osmo Action 4</strong> over USB-C in Webcam mode and turn the live feed into a
-        monochrome LiDAR scanner, thermal heatmap, and depth overlay. Powered locally by Depth Anything V2 on Apple Silicon Metal (MPS), plus a standalone Android APK.
+        monochrome LiDAR scanner, thermal heatmap, 3D robotics point cloud, and YOLOv8n object + distance detector—running natively in a standalone GUI app.
       </p>
     </div>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.0.0/DJI-Action4-LiDAR-v1.0.0-macOS.dmg">
+      <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.1.0/DJI-Action4-LiDAR-v1.1.0-macOS.dmg">
         Download for macOS (.dmg)
       </a>
-      <a class="btn btn-secondary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.0.0/DJI-Action4-LiDAR-v1.0.0.apk">
+      <a class="btn btn-secondary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v1.1.0/DJI-Action4-LiDAR-v1.1.0.apk">
         Download Android (.apk)
       </a>
       <a class="btn btn-outline" href="https://github.com/leobillan/dji-action4-lidar-depth">
@@ -112,28 +112,28 @@
     <div class="grid">
       <div class="card">
         <h3>1 · LiDAR B&amp;W</h3>
-        <p>Monochrome depth map with crisp iso-depth contour rings and a subtle scanline grid.</p>
+        <p>Monochrome depth map with crisp iso-depth contour rings and scanline grid.</p>
       </div>
       <div class="card">
         <h3>2 · Thermal Heatmap</h3>
-        <p>Real-time distance heatmap with switchable <code>INFERNO</code> and <code>TURBO</code> color palettes.</p>
+        <p>Real-time distance heatmap with switchable <code>INFERNO</code> and <code>TURBO</code> palettes.</p>
       </div>
       <div class="card">
-        <h3>3 · Color + Depth</h3>
-        <p>Live blend of the original camera picture and estimated depth map.</p>
+        <h3>3 · Robot 3D Point Cloud</h3>
+        <p>Top-down LiDAR radar with 1m–5m rings, closest obstacle distance, and <code>.PLY</code> 3D export.</p>
       </div>
       <div class="card">
-        <h3>4 · 2×2 Split Grid (macOS)</h3>
-        <p>Watch RGB, LiDAR B&amp;W, Heatmap, and Color+Depth side by side in one window.</p>
+        <h3>4 · YOLOv8n + Distance</h3>
+        <p>Lightweight object detection with live per-object distance estimation in meters.</p>
       </div>
     </div>
 
     <div class="steps">
       <h2>Getting started</h2>
       <ol>
-        <li>Plug your <strong>DJI Osmo Action 4</strong> into your Mac with a USB-C cable and tap <strong>Webcam</strong> on the camera screen.</li>
-        <li>Open <code>DJI Action 4 LiDAR.app</code> from the <code>.dmg</code> — no Terminal window required.</li>
-        <li>Pick your camera in the device selector, choose a starting mode, and hit <strong>Démarrer la vue LiDAR</strong>.</li>
+        <li>Plug your <strong>DJI Osmo Action 4</strong> into your Mac with USB-C and tap <strong>Webcam</strong> on the camera screen.</li>
+        <li>Open <code>DJI Action 4 LiDAR.app</code> from the <code>.dmg</code> — completely standalone, no Terminal required.</li>
+        <li>Pick your camera in the device selector and click <strong>Start LiDAR View</strong>.</li>
       </ol>
     </div>
 
