@@ -5,6 +5,7 @@ import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
 import android.util.AttributeSet
+import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import java.nio.ByteBuffer
@@ -24,6 +25,7 @@ class PointCloudGLView @JvmOverloads constructor(
     private var lastX = 0f
     private var lastY = 0f
     private val scaleDetector: ScaleGestureDetector
+    private val gestureDetector: GestureDetector
 
     init {
         setEGLContextClientVersion(3)
@@ -37,9 +39,17 @@ class PointCloudGLView @JvmOverloads constructor(
                 return true
             }
         })
+
+        gestureDetector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                resetCamera()
+                return true
+            }
+        })
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        gestureDetector.onTouchEvent(event)
         scaleDetector.onTouchEvent(event)
         if (!scaleDetector.isInProgress) {
             when (event.actionMasked) {
@@ -108,6 +118,14 @@ class PointCloudGLView @JvmOverloads constructor(
             .order(ByteOrder.nativeOrder()).asFloatBuffer()
 
         private val lock = Any()
+        private val occupiedVoxels = HashSet<Long>(32768)
+
+        private fun voxelKey(x: Float, y: Float, z: Float): Long {
+            val qx = (kotlin.math.round(x * 20f).toLong() + 524288L) and 0xFFFFFL
+            val qy = (kotlin.math.round(y * 20f).toLong() + 524288L) and 0xFFFFFL
+            val qz = (kotlin.math.round(z * 20f).toLong() + 524288L) and 0xFFFFFL
+            return (qx shl 40) or (qy shl 20) or qz
+        }
 
         init {
             seedDemoCloud()
@@ -139,6 +157,7 @@ class PointCloudGLView @JvmOverloads constructor(
             synchronized(lock) {
                 currentCount = 0
                 writeCursor = 0
+                occupiedVoxels.clear()
                 dirty = true
             }
         }
@@ -146,6 +165,7 @@ class PointCloudGLView @JvmOverloads constructor(
         fun appendPoints(newPos: FloatArray, newCol: FloatArray, count: Int, replaceMode: Boolean) {
             synchronized(lock) {
                 if (replaceMode) {
+                    occupiedVoxels.clear()
                     val n = min(count, maxPoints)
                     System.arraycopy(newPos, 0, posArray, 0, n * 3)
                     System.arraycopy(newCol, 0, colArray, 0, n * 3)
@@ -153,11 +173,17 @@ class PointCloudGLView @JvmOverloads constructor(
                     writeCursor = n
                 } else {
                     for (i in 0 until count) {
-                        val dst = writeCursor * 3
                         val src = i * 3
-                        posArray[dst] = newPos[src]
-                        posArray[dst + 1] = newPos[src + 1]
-                        posArray[dst + 2] = newPos[src + 2]
+                        val px = newPos[src]
+                        val py = newPos[src + 1]
+                        val pz = newPos[src + 2]
+                        val key = voxelKey(px, py, pz)
+                        if (!occupiedVoxels.add(key)) continue
+
+                        val dst = writeCursor * 3
+                        posArray[dst] = px
+                        posArray[dst + 1] = py
+                        posArray[dst + 2] = pz
                         colArray[dst] = newCol[src]
                         colArray[dst + 1] = newCol[src + 1]
                         colArray[dst + 2] = newCol[src + 2]
