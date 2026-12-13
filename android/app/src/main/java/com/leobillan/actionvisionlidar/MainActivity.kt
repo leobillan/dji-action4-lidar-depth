@@ -315,8 +315,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             scaledSrc.getPixels(srcPx, 0, dw, 0, 0, dw, dh)
             val eff = currentEffect
 
-            val cosY = kotlin.math.cos(-yawRad)
-            val sinY = kotlin.math.sin(-yawRad)
+            // Snapshot full 3x3 world rotation matrix from TYPE_ROTATION_VECTOR
+            val rMat = rotMatrix.clone()
             val dScale = depthScale
 
             var outIdx = 0
@@ -328,15 +328,16 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     val invD = depthMap[idx].coerceIn(0.08f, 1f)
                     val zCam = (0.55f / invD).coerceIn(0.4f, 6.0f) * (dScale * 0.5f)
                     val xCam = (x.toFloat() / dw - 0.5f) * zCam * 1.15f
-                    val yCam = -(y.toFloat() / dh - 0.5f) * zCam * 1.35f + pitchRad * 0.5f
+                    val yCam = -(y.toFloat() / dh - 0.5f) * zCam * 1.35f
 
-                    // Rotate into room world frame
-                    val wx = xCam * cosY + zCam * sinY
-                    val wz = -xCam * sinY + zCam * cosY
+                    // Device->World 3x3 rotation (camera looks along -Z_device; World Z is Up)
+                    val rx = rMat[0] * xCam + rMat[1] * yCam - rMat[2] * zCam
+                    val ry = rMat[3] * xCam + rMat[4] * yCam - rMat[5] * zCam
+                    val rz = rMat[6] * xCam + rMat[7] * yCam - rMat[8] * zCam
 
-                    pos[outIdx] = wx
-                    pos[outIdx + 1] = yCam
-                    pos[outIdx + 2] = wz
+                    pos[outIdx] = rx
+                    pos[outIdx + 1] = rz
+                    pos[outIdx + 2] = -ry
 
                     val c = srcPx[idx]
                     val r = ((c shr 16) and 0xFF) / 255f
