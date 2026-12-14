@@ -9,10 +9,14 @@ android {
 
     defaultConfig {
         applicationId = "com.leobillan.actionvisionlidar"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 34
-        versionCode = 310
-        versionName = "3.1.0"
+        versionCode = 400
+        versionName = "4.0.0"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     buildTypes {

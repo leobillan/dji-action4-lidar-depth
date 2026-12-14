@@ -45,7 +45,7 @@
                 android:id="@+id/tvSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="3D room scan and neural depth"
+                android:text="Galaxy S25 • 3D room scan and neural depth"
                 android:textColor="@color/oneui_text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -63,6 +63,40 @@
             android:textColor="@color/oneui_cyan"
             android:textSize="11.5sp"
             android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- One UI Update Banner -->
+    <LinearLayout
+        android:id="@+id/updateBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/oneui_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/tvUpdateBanner"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="✦ v4.0.0 • Galaxy S25 120Hz • Checking updates..."
+            android:textColor="@color/oneui_text_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnDismissUpdate"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="@color/oneui_text_secondary"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- Main One UI 26dp Rounded Viewport Card -->

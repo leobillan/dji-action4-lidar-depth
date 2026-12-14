@@ -93,7 +93,7 @@ class PointCloudGLView @JvmOverloads constructor(
     fun exportPlyString(): String = renderer.toPly()
 
     private class CloudRenderer : Renderer {
-        private val maxPoints = 150_000
+        private val maxPoints = 250_000
         private val posArray = FloatArray(maxPoints * 3)
         private val colArray = FloatArray(maxPoints * 3)
         @Volatile var currentCount = 0
@@ -126,9 +126,9 @@ class PointCloudGLView @JvmOverloads constructor(
         private val occupiedVoxels = HashSet<Long>(32768)
 
         private fun voxelKey(x: Float, y: Float, z: Float): Long {
-            val qx = (kotlin.math.round(x * 20f).toLong() + 524288L) and 0xFFFFFL
-            val qy = (kotlin.math.round(y * 20f).toLong() + 524288L) and 0xFFFFFL
-            val qz = (kotlin.math.round(z * 20f).toLong() + 524288L) and 0xFFFFFL
+            val qx = (kotlin.math.round(x * 33f).toLong() + 524288L) and 0xFFFFFL
+            val qy = (kotlin.math.round(y * 33f).toLong() + 524288L) and 0xFFFFFL
+            val qz = (kotlin.math.round(z * 33f).toLong() + 524288L) and 0xFFFFFL
             return (qx shl 40) or (qy shl 20) or qz
         }
 

@@ -1,5 +1,10 @@
 package com.leobillan.actionvisionlidar
 
+import android.content.Intent
+import android.net.Uri
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
 import android.Manifest
 import android.content.ContentValues
 import android.content.Context
@@ -44,6 +49,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var glPointCloud: PointCloudGLView
     private lateinit var roomCompass: RoomCompassView
     private lateinit var tvStatsBadge: TextView
+    private lateinit var updateBanner: LinearLayout
+    private lateinit var tvUpdateBanner: TextView
     private lateinit var tvScanHint: TextView
     private lateinit var tvYoloBadge: TextView
     private lateinit var tab3dScan: TextView
@@ -79,6 +86,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val lp = window.attributes
+            lp.preferredDisplayModeId = 0
+            lp.preferredRefreshRate = 120f
+            window.attributes = lp
+        }
         setContentView(R.layout.activity_main)
 
         cameraPreview = findViewById(R.id.cameraPreview)
@@ -87,6 +100,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         glPointCloud = findViewById(R.id.glPointCloud)
         roomCompass = findViewById(R.id.roomCompass)
         tvStatsBadge = findViewById(R.id.tvStatsBadge)
+        updateBanner = findViewById(R.id.updateBanner)
+        tvUpdateBanner = findViewById(R.id.tvUpdateBanner)
+        findViewById<TextView>(R.id.btnDismissUpdate).setOnClickListener {
+            updateBanner.visibility = View.GONE
+        }
+        checkForUpdates()
         tvScanHint = findViewById(R.id.tvScanHint)
         tvYoloBadge = findViewById(R.id.tvYoloBadge)
         tab3dScan = findViewById(R.id.tab3dScan)
@@ -355,8 +374,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             visitedSectors[sector] = true
             roomCompass.updateCoverage(visitedSectors, normDeg)
 
-            // Project downsampled depth frame into 360 world coordinates using phone gyro yaw/pitch
-            val step = 4
+            // Project downsampled depth frame into 360 world coordinates using phone gyro yaw/pitch (S25 dense step=3)
+            val step = 3
             val gw = dw / step
             val gh = dh / step
             val count = gw * gh
@@ -444,6 +463,39 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             Toast.makeText(this, "Saved $fileName to Downloads", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(this, "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun checkForUpdates() {
+        aiExecutor.execute {
+            try {
+                val url = URL("https://api.github.com/repos/leobillan/dji-action4-lidar-depth/releases/latest")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 4000
+                    readTimeout = 4000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
+                val body = conn.inputStream.bufferedReader().readText()
+                val json = JSONObject(body)
+                val latestTag = json.optString("tag_name", "v4.0.0")
+                val htmlUrl = json.optString("html_url", "https://github.com/leobillan/dji-action4-lidar-depth/releases")
+                val isNewer = latestTag != "v4.0.0" && latestTag.isNotEmpty()
+                runOnUiThread {
+                    if (isNewer) {
+                        tvUpdateBanner.text = "✦ Update available: $latestTag — Tap to download"
+                        updateBanner.setBackgroundResource(R.drawable.oneui_galaxy_ai_pill)
+                        updateBanner.setOnClickListener {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(htmlUrl)))
+                        }
+                    } else {
+                        tvUpdateBanner.text = "✦ Up to date (v4.0.0 • Galaxy S25 120Hz)"
+                    }
+                }
+            } catch (_: Throwable) {
+                runOnUiThread {
+                    tvUpdateBanner.text = "✦ v4.0.0 • Galaxy S25 One UI Edition"
+                }
+            }
         }
     }
 

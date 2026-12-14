@@ -38,7 +38,10 @@ class AiDepthAndYolo(context: Context) {
     )
 
     init {
-        val opts = Interpreter.Options().apply { setNumThreads(4) }
+        val opts = Interpreter.Options().apply {
+            setNumThreads(6)
+            setUseXNNPACK(true)
+        }
         var mOk = false
         var yOk = false
         var errMsg = ""
