@@ -547,6 +547,14 @@ final class LidarEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSam
         return out
     }
 
+    private static let pointMaterial: SCNMaterial = {
+        let m = SCNMaterial()
+        m.lightingModel = .constant
+        return m
+    }()
+    private var cachedIndexData = Data()
+    private var cachedIndexCount = 0
+
     private func buildSceneKitPointCloud(bgra: [UInt8], depthU8: [UInt8], depthM: [Float], w: Int, h: Int, effect: LidarEffect, pSize: Float) -> SCNGeometry {
         let step = (effect == .cloud3DVoxel) ? 4 : 3
         var vertices: [SCNVector3] = []
@@ -604,17 +612,18 @@ final class LidarEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSam
         let vSource = SCNGeometrySource(data: vData, semantic: .vertex, vectorCount: vertices.count, usesFloatComponents: true, componentsPerVector: 3, bytesPerComponent: MemoryLayout<Float>.size, dataOffset: 0, dataStride: MemoryLayout<SCNVector3>.size)
         let cSource = SCNGeometrySource(data: cData, semantic: .color, vectorCount: vertices.count, usesFloatComponents: true, componentsPerVector: 4, bytesPerComponent: MemoryLayout<Float>.size, dataOffset: 0, dataStride: MemoryLayout<Float>.size * 4)
 
-        let indices = (0..<Int32(vertices.count)).map { $0 }
-        let iData = Data(bytes: indices, count: indices.count * MemoryLayout<Int32>.size)
-        let element = SCNGeometryElement(data: iData, primitiveType: .point, primitiveCount: vertices.count, bytesPerIndex: MemoryLayout<Int32>.size)
+        if cachedIndexCount != vertices.count {
+            let indices = (0..<Int32(vertices.count)).map { $0 }
+            cachedIndexData = Data(bytes: indices, count: indices.count * MemoryLayout<Int32>.size)
+            cachedIndexCount = vertices.count
+        }
+        let element = SCNGeometryElement(data: cachedIndexData, primitiveType: .point, primitiveCount: vertices.count, bytesPerIndex: MemoryLayout<Int32>.size)
         element.pointSize = CGFloat(effect == .cloud3DVoxel ? pSize * 2.0 : pSize)
         element.minimumPointScreenSpaceRadius = 1.5
         element.maximumPointScreenSpaceRadius = 14.0
 
         let geom = SCNGeometry(sources: [vSource, cSource], elements: [element])
-        let mat = SCNMaterial()
-        mat.lightingModel = .constant
-        geom.materials = [mat]
+        geom.materials = [Self.pointMaterial]
         return geom
     }
 
