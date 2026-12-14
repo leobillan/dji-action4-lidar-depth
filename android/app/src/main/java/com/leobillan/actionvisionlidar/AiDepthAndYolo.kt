@@ -16,6 +16,8 @@ class AiDepthAndYolo(context: Context) {
 
     private var midas: Interpreter? = null
     private var yolo: Interpreter? = null
+    var aiStatus: String = "Loading..."
+        private set
 
     private var midasInW = 256
     private var midasInH = 256
@@ -36,6 +38,9 @@ class AiDepthAndYolo(context: Context) {
 
     init {
         val opts = Interpreter.Options().apply { setNumThreads(4) }
+        var mOk = false
+        var yOk = false
+        var errMsg = ""
         try {
             midas = Interpreter(loadAsset(context, "midas_small.tflite"), opts)
             val s = midas!!.getInputTensor(0).shape()
@@ -43,7 +48,9 @@ class AiDepthAndYolo(context: Context) {
                 midasInH = s[1]
                 midasInW = s[2]
             }
-        } catch (_: Throwable) {
+            mOk = true
+        } catch (t: Throwable) {
+            errMsg += "M:${t.javaClass.simpleName} "
         }
         try {
             yolo = Interpreter(loadAsset(context, "yolov8n.tflite"), opts)
@@ -55,8 +62,11 @@ class AiDepthAndYolo(context: Context) {
                     yoloNchw = false; yoloInH = s[1]; yoloInW = s[2]
                 }
             }
-        } catch (_: Throwable) {
+            yOk = true
+        } catch (t: Throwable) {
+            errMsg += "Y:${t.javaClass.simpleName}"
         }
+        aiStatus = if (mOk && yOk) "MiDaS + YOLOv8n OK" else errMsg.trim()
     }
 
     private fun loadAsset(context: Context, name: String): MappedByteBuffer {

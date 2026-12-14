@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ActionVision LiDAR Web — Interactive 3D Point Cloud</title>
+  <title>ActionVision LiDAR Web — Real AI 3D Point Cloud</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <style>
     :root {
       --bg: #07080d;
-      --panel: rgba(18, 20, 30, 0.84);
+      --panel: rgba(18, 20, 30, 0.86);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f3f5fa;
       --muted: #9aa4b8;
@@ -23,14 +23,15 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
       overflow: hidden;
     }
-    #gl {
+    #gl, #hud {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-      touch-action: none;
     }
+    #gl { touch-action: none; z-index: 1; }
+    #hud { pointer-events: none; z-index: 2; }
     .topbar {
       position: fixed;
       top: 12px;
@@ -59,7 +60,7 @@
       color: var(--text);
     }
     .brand img {
-      width: 26px; height: 26px;
+      width: 28px; height: 28px;
       border-radius: 7px;
     }
     .badge {
@@ -70,6 +71,11 @@
       background: rgba(108, 92, 231, 0.22);
       border: 1px solid rgba(108, 92, 231, 0.5);
       color: #c8bfff;
+    }
+    .badge-ai {
+      background: rgba(0, 210, 255, 0.16);
+      border-color: rgba(0, 210, 255, 0.45);
+      color: #8be9ff;
     }
     .controls {
       display: flex;
@@ -87,12 +93,15 @@
       font-weight: 500;
       cursor: pointer;
     }
-    button:hover, select:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
+    button:hover, select:hover { background: rgba(255, 255, 255, 0.14); }
     button.primary {
       background: linear-gradient(135deg, var(--accent), #4834d4);
       border-color: rgba(255,255,255,0.2);
+      font-weight: 600;
+    }
+    button.ai-btn {
+      background: linear-gradient(135deg, #0099cc, #006699);
+      border-color: rgba(255,255,255,0.25);
       font-weight: 600;
     }
     .bottombar {
@@ -130,15 +139,12 @@
       accent-color: var(--accent2);
       width: 90px;
     }
-    .hint {
-      color: var(--muted);
-      font-size: 11px;
-    }
+    .hint { color: var(--muted); font-size: 11px; }
     #pip {
       position: fixed;
       right: 14px;
       bottom: 76px;
-      width: 140px;
+      width: 160px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #000;
@@ -153,6 +159,7 @@
 </head>
 <body>
   <canvas id="gl"></canvas>
+  <canvas id="hud"></canvas>
   <video id="video" playsinline autoplay muted style="display:none;"></video>
   <canvas id="pip" width="160" height="90"></canvas>
 
@@ -160,10 +167,11 @@
     <a class="brand" href="index.html">
       <img src="assets/logo.png" alt="ActionVision LiDAR" />
       <span>ActionVision LiDAR</span>
-      <span class="badge">WebGL 3D</span>
+      <span class="badge">WebGL 3D Beta</span>
     </a>
     <div class="controls">
       <button id="btnCam" class="primary">Start Live Camera</button>
+      <button id="btnAI" class="ai-btn">Enable Neural AI (Depth + YOLO)</button>
       <select id="camSelect" title="Select Camera" style="display:none;"></select>
       <select id="modeSelect" title="LiDAR Mode">
         <option value="bw">Crisp B&amp;W LiDAR</option>
@@ -189,18 +197,24 @@
     <div class="sliders">
       <label class="slider">Depth <input id="depthScale" type="range" min="0.5" max="4.0" step="0.1" value="2.0" /></label>
       <label class="slider">Point Size <input id="pointSize" type="range" min="1.5" max="7.0" step="0.5" value="3.2" /></label>
-      <span id="status" class="badge">Demo LiDAR Scan (click Start Live Camera for DJI / Webcam)</span>
+      <span id="status" class="badge">Demo LiDAR Scan</span>
+      <span id="aiStatus" class="badge badge-ai">Neural AI: Standby (Click Enable Neural AI)</span>
     </div>
     <div class="hint">Drag to Orbit • Scroll / Pinch to Zoom • Right-Drag to Pan</div>
   </footer>
 
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script type="module">
     const canvas = document.getElementById('gl');
     const gl = canvas.getContext('webgl2', { antialias: true }) || canvas.getContext('webgl', { antialias: true });
+    const hud = document.getElementById('hud');
+    const hudCtx = hud.getContext('2d');
     const video = document.getElementById('video');
     const pip = document.getElementById('pip');
     const pipCtx = pip.getContext('2d');
     const btnCam = document.getElementById('btnCam');
+    const btnAI = document.getElementById('btnAI');
     const camSelect = document.getElementById('camSelect');
     const modeSelect = document.getElementById('modeSelect');
     const btnSpin = document.getElementById('btnSpin');
@@ -209,6 +223,7 @@
     const depthInput = document.getElementById('depthScale');
     const sizeInput = document.getElementById('pointSize');
     const statusEl = document.getElementById('status');
+    const aiStatusEl = document.getElementById('aiStatus');
 
     const W = 160, H = 90;
     const N = W * H;
@@ -217,11 +232,20 @@
     sampleCanvas.height = H;
     const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
 
-    // Orbit camera state
     let yaw = 0.0, pitch = 0.12, dist = 3.2, panX = 0.0, panY = 0.0;
     let dragging = false, panning = false, lastX = 0, lastY = 0, autoSpin = false;
     let useLive = false, currentStream = null;
 
+    // Real Neural AI state
+    let aiEnabled = false;
+    let depthPipe = null;
+    let cocoModel = null;
+    let aiBusy = false;
+    let aiDepthGrid = null; // Float32Array(N) normalized [0..1]
+    let aiDetections = [];
+
+    function resetView() { yaw = 0.0; pitch = 0.12; dist = 3.2; panX = 0.0; panY = 0.0; }
+    btnReset.onclick = resetView;
     btnSpin.onclick = () => {
       autoSpin = !autoSpin;
       btnSpin.textContent = autoSpin ? 'Auto-Orbit: On' : 'Auto-Orbit: Off';
@@ -239,8 +263,61 @@
       a.click();
     };
 
-    function resetView() { yaw = 0.0; pitch = 0.12; dist = 3.2; panX = 0.0; panY = 0.0; }
-    btnReset.onclick = resetView;
+    btnAI.onclick = async () => {
+      if (aiEnabled) return;
+      btnAI.disabled = true;
+      aiStatusEl.textContent = 'Loading Neural AI (Depth Anything V2 + COCO-SSD)...';
+      try {
+        const [{ pipeline, env }, coco] = await Promise.all([
+          import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2'),
+          window.cocoSsd.load()
+        ]);
+        env.allowLocalModels = false;
+        cocoModel = coco;
+        const device = navigator.gpu ? 'webgpu' : 'wasm';
+        depthPipe = await pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { device });
+        aiEnabled = true;
+        btnAI.textContent = 'Neural AI Active';
+        aiStatusEl.textContent = `Neural AI Active (${device.toUpperCase()} • DepthAnythingV2 + COCO-SSD)`;
+      } catch (err) {
+        aiStatusEl.textContent = 'AI Load Error: ' + err.message;
+        btnAI.disabled = false;
+      }
+    };
+
+    async function runAiStep() {
+      if (!aiEnabled || aiBusy || !useLive || video.readyState < 2) return;
+      aiBusy = true;
+      try {
+        const [detRes, depthRes] = await Promise.all([
+          cocoModel ? cocoModel.detect(video) : Promise.resolve([]),
+          depthPipe ? depthPipe(sampleCanvas) : Promise.resolve(null)
+        ]);
+        if (depthRes && depthRes.depth) {
+          const dImg = depthRes.depth;
+          const dw = dImg.width, dh = dImg.height;
+          const data = dImg.data;
+          const grid = new Float32Array(N);
+          let mn = Infinity, mx = -Infinity;
+          for (let y = 0; y < H; y++) {
+            const sy = Math.floor(y * dh / H);
+            for (let x = 0; x < W; x++) {
+              const sx = Math.floor(x * dw / W);
+              const v = data[sy * dw + sx];
+              if (v < mn) mn = v;
+              if (v > mx) mx = v;
+              grid[y * W + x] = v;
+            }
+          }
+          const span = Math.max(1e-5, mx - mn);
+          for (let i = 0; i < N; i++) grid[i] = (grid[i] - mn) / span;
+          aiDepthGrid = grid;
+        }
+        aiDetections = detRes || [];
+      } catch (_) {}
+      aiBusy = false;
+    }
+    setInterval(runAiStep, 280);
 
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('pointerdown', e => {
@@ -253,13 +330,8 @@
       if (!dragging) return;
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
-      if (panning) {
-        panX += dx * 0.004;
-        panY -= dy * 0.004;
-      } else {
-        yaw += dx * 0.007;
-        pitch = Math.max(-1.35, Math.min(1.35, pitch + dy * 0.007));
-      }
+      if (panning) { panX += dx * 0.004; panY -= dy * 0.004; }
+      else { yaw += dx * 0.007; pitch = Math.max(-1.35, Math.min(1.35, pitch + dy * 0.007)); }
     });
     canvas.addEventListener('pointerup', () => dragging = false);
     canvas.addEventListener('wheel', e => {
@@ -271,12 +343,13 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
+      hud.width = canvas.width;
+      hud.height = canvas.height;
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // Minimal WebGL shader
     const vsSrc = `
       attribute vec3 aPos;
       attribute vec3 aCol;
@@ -323,30 +396,17 @@
     function perspective(fov, aspect, near, far) {
       const f = 1.0 / Math.tan(fov / 2);
       const nf = 1 / (near - far);
-      return new Float32Array([
-        f / aspect, 0, 0, 0,
-        0, f, 0, 0,
-        0, 0, (far + near) * nf, -1,
-        0, 0, (2 * far * near) * nf, 0
-      ]);
+      return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, (2 * far * near) * nf, 0]);
     }
     function mul(a, b) {
       const out = new Float32Array(16);
-      for (let i = 0; i < 4; i++) {
-        for (let j = 0; j < 4; j++) {
-          out[j * 4 + i] =
-            a[0 * 4 + i] * b[j * 4 + 0] +
-            a[1 * 4 + i] * b[j * 4 + 1] +
-            a[2 * 4 + i] * b[j * 4 + 2] +
-            a[3 * 4 + i] * b[j * 4 + 3];
-        }
-      }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++)
+        out[j * 4 + i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
       return out;
     }
     function viewMatrix() {
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
-      // Translate (panX, panY, -dist) * RotX(pitch) * RotY(yaw)
       const rotY = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1];
       const rotX = [1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1];
       const trans = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, panX, panY, -dist, 1];
@@ -354,50 +414,22 @@
     }
 
     function lidarColor(mode, normZ, r, g, b, x, y) {
-      if (mode === 'bw') {
-        const v = Math.min(1.0, Math.pow(normZ, 0.85) * 1.15);
-        return [v, v, v];
-      }
-      if (mode === 'bw_laser') {
-        const beam = (y % 3 === 0) ? 1.0 : 0.12;
-        return [normZ * beam, normZ * beam, normZ * beam];
-      }
-      if (mode === 'velodyne') {
-        const beam = (y % 3 === 0) ? 1.0 : 0.15;
-        return [0.05 * beam, (0.3 + 0.7 * normZ) * beam, (0.9 + 0.1 * normZ) * beam];
-      }
-      if (mode === 'ouster') {
-        const grid = (x % 6 === 0 || y % 4 === 0) ? 1.0 : 0.25;
-        return [0.0, (0.5 + 0.5 * normZ) * grid, 0.9 * grid];
-      }
-      if (mode === 'livox') {
-        const dx = x - W * 0.5, dy = y - H * 0.5;
-        const ring = Math.abs(Math.sin(Math.hypot(dx, dy) * 0.38)) > 0.35 ? 1.0 : 0.25;
-        return [0.15 * ring, 0.95 * normZ * ring, 0.75 * ring];
-      }
-      if (mode === 'hesai') {
-        return [normZ, 0.2 + 0.8 * (1 - Math.abs(normZ - 0.5) * 2), 1 - normZ];
-      }
-      if (mode === 'topo') {
-        const band = Math.abs((normZ * 14.0) % 1.0 - 0.5) < 0.16 ? 1.0 : 0.18;
-        return [band * 0.1, band * (0.6 + 0.4 * normZ), band];
-      }
-      if (mode === 'normals') {
-        return [0.3 + 0.7 * (x / W), 0.3 + 0.7 * (y / H), 0.5 + 0.5 * normZ];
-      }
-      if (mode === 'voxel') {
-        const q = Math.floor(normZ * 6) / 6;
-        return [0.2 + 0.8 * q, 0.6, 1 - 0.6 * q];
-      }
-      if (mode === 'rings') {
-        const ring = ((normZ * 10) % 1) < 0.22 ? 1.0 : 0.25;
-        return [0, 0.9 * ring, ring];
-      }
+      if (mode === 'bw') { const v = Math.min(1.0, Math.pow(normZ, 0.85) * 1.15); return [v, v, v]; }
+      if (mode === 'bw_laser') { const beam = (y % 3 === 0) ? 1.0 : 0.12; return [normZ * beam, normZ * beam, normZ * beam]; }
+      if (mode === 'velodyne') { const beam = (y % 3 === 0) ? 1.0 : 0.15; return [0.05 * beam, (0.3 + 0.7 * normZ) * beam, (0.9 + 0.1 * normZ) * beam]; }
+      if (mode === 'ouster') { const grid = (x % 6 === 0 || y % 4 === 0) ? 1.0 : 0.25; return [0.0, (0.5 + 0.5 * normZ) * grid, 0.9 * grid]; }
+      if (mode === 'livox') { const dx = x - W * 0.5, dy = y - H * 0.5; const ring = Math.abs(Math.sin(Math.hypot(dx, dy) * 0.38)) > 0.35 ? 1.0 : 0.25; return [0.15 * ring, 0.95 * normZ * ring, 0.75 * ring]; }
+      if (mode === 'hesai') return [normZ, 0.2 + 0.8 * (1 - Math.abs(normZ - 0.5) * 2), 1 - normZ];
+      if (mode === 'topo') { const band = Math.abs((normZ * 14.0) % 1.0 - 0.5) < 0.16 ? 1.0 : 0.18; return [band * 0.1, band * (0.6 + 0.4 * normZ), band]; }
+      if (mode === 'normals') return [0.3 + 0.7 * (x / W), 0.3 + 0.7 * (y / H), 0.5 + 0.5 * normZ];
+      if (mode === 'voxel') { const q = Math.floor(normZ * 6) / 6; return [0.2 + 0.8 * q, 0.6, 1 - 0.6 * q]; }
+      if (mode === 'rings') { const ring = ((normZ * 10) % 1) < 0.22 ? 1.0 : 0.25; return [0, 0.9 * ring, ring]; }
       if (mode === 'thermal') {
-        const rr = Math.min(1, Math.max(0, 1.5 - Math.abs(normZ * 4 - 3)));
-        const gg = Math.min(1, Math.max(0, 1.5 - Math.abs(normZ * 4 - 2)));
-        const bb = Math.min(1, Math.max(0, 1.5 - Math.abs(normZ * 4 - 1)));
-        return [rr, gg, bb];
+        return [
+          Math.min(1, Math.max(0, 1.5 - Math.abs(normZ * 4 - 3))),
+          Math.min(1, Math.max(0, 1.5 - Math.abs(normZ * 4 - 2))),
+          Math.min(1, Math.max(0, 1.5 - Math.abs(normZ * 4 - 1)))
+        ];
       }
       return [r, g, b];
     }
@@ -417,40 +449,56 @@
           const p = (y * W + x) * 4;
           let r, g, b, lum;
           if (img) {
-            r = img[p] / 255;
-            g = img[p + 1] / 255;
-            b = img[p + 2] / 255;
-            lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = img[p] / 255; g = img[p + 1] / 255; b = img[p + 2] / 255;
+            lum = aiDepthGrid ? aiDepthGrid[y * W + x] : (0.299 * r + 0.587 * g + 0.114 * b);
           } else {
-            const nx = (x / W - 0.5) * 3.0;
-            const ny = (y / H - 0.5) * 1.8;
+            const nx = (x / W - 0.5) * 3.0, ny = (y / H - 0.5) * 1.8;
             const wave = 0.5 + 0.35 * Math.sin(nx * 2.2 + t * 0.0014) * Math.cos(ny * 2.5 - t * 0.0011);
             const ridge = Math.exp(-(nx * nx + ny * ny) * 0.85) * 0.45;
             lum = Math.min(1, Math.max(0, wave * 0.65 + ridge));
             r = 0.2 + 0.8 * lum; g = 0.5 + 0.5 * lum; b = 0.9;
           }
-          const px = (x / W - 0.5) * 3.2;
-          const py = -(y / H - 0.5) * 1.8;
-          const pz = (lum - 0.5) * dScale;
-          positions[idx] = px;
-          positions[idx + 1] = py;
-          positions[idx + 2] = pz;
+          positions[idx] = (x / W - 0.5) * 3.2;
+          positions[idx + 1] = -(y / H - 0.5) * 1.8;
+          positions[idx + 2] = (lum - 0.5) * dScale;
 
           const c = lidarColor(mode, lum, r, g, b, x, y);
-          colors[idx] = c[0];
-          colors[idx + 1] = c[1];
-          colors[idx + 2] = c[2];
+          colors[idx] = c[0]; colors[idx + 1] = c[1]; colors[idx + 2] = c[2];
           idx += 3;
         }
+      }
+    }
+
+    function drawHud() {
+      hudCtx.clearRect(0, 0, hud.width, hud.height);
+      if (!aiEnabled || !useLive || aiDetections.length === 0) return;
+      const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+      hudCtx.font = 'bold 14px -apple-system, sans-serif';
+      for (const det of aiDetections) {
+        const [bx, by, bw, bh] = det.bbox;
+        const x = (bx / vw) * hud.width, y = (by / vh) * hud.height;
+        const w = (bw / vw) * hud.width, h = (bh / vh) * hud.height;
+        const cx = Math.min(W - 1, Math.max(0, Math.floor(((bx + bw * 0.5) / vw) * W)));
+        const cy = Math.min(H - 1, Math.max(0, Math.floor(((by + bh * 0.5) / vh) * H)));
+        const dVal = aiDepthGrid ? Math.max(0.08, aiDepthGrid[cy * W + cx]) : 0.5;
+        const distM = Math.min(12.0, Math.max(0.4, 0.55 / dVal));
+
+        hudCtx.strokeStyle = '#00d2ff';
+        hudCtx.lineWidth = 2.5;
+        hudCtx.strokeRect(x, y, w, h);
+        const tag = `${det.class} ${Math.round(det.score * 100)}% • ${distM.toFixed(1)}m`;
+        const tw = hudCtx.measureText(tag).width + 14;
+        hudCtx.fillStyle = 'rgba(18,20,30,0.85)';
+        hudCtx.fillRect(x, Math.max(0, y - 24), tw, 22);
+        hudCtx.fillStyle = '#fff';
+        hudCtx.fillText(tag, x + 7, Math.max(16, y - 8));
       }
     }
 
     async function startCamera(deviceId) {
       if (currentStream) currentStream.getTracks().forEach(t => t.stop());
       const constraints = {
-        video: deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-          : { width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } : { width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false
       };
       currentStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -482,11 +530,9 @@
         await startCamera();
         const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
         const dji = devices.find(d => /osmo|dji|action/i.test(d.label));
-        if (dji && camSelect.value !== dji.deviceId) {
-          await startCamera(dji.deviceId);
-        }
+        if (dji && camSelect.value !== dji.deviceId) await startCamera(dji.deviceId);
       } catch (err) {
-        statusEl.textContent = 'Camera unavailable (' + err.message + ') — showing 3D Demo';
+        statusEl.textContent = 'Camera unavailable (' + err.message + ') — Demo';
       }
     };
     camSelect.onchange = () => startCamera(camSelect.value);
@@ -494,6 +540,7 @@
     function frame(t) {
       if (autoSpin && !dragging) yaw += 0.008;
       updateCloud(t);
+      drawHud();
       gl.clearColor(0.025, 0.03, 0.05, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
