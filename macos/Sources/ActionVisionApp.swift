@@ -345,7 +345,8 @@ final class LidarEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSam
             }
         } else {
             var outBGRA = render2DEffect(effect: currentEffect, bgra: bgra, depthU8: depthU8, depthM: depthM, w: dw, h: dh)
-            let img = makeNSImage(fromBGRA: &outBGRA, width: dw, height: dh, detections: dets)
+            let centerM = depthM[(dh / 2) * dw + (dw / 2)]
+            let img = makeNSImage(fromBGRA: &outBGRA, width: dw, height: dh, detections: dets, centerMeters: centerM)
             DispatchQueue.main.async {
                 self.currentImage = img
             }
@@ -786,12 +787,30 @@ final class LidarEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSam
         return out
     }
 
-    private func makeNSImage(fromBGRA buffer: inout [UInt8], width: Int, height: Int, detections: [YoloDetection]) -> NSImage? {
+    private func makeNSImage(fromBGRA buffer: inout [UInt8], width: Int, height: Int, detections: [YoloDetection], centerMeters: Float) -> NSImage? {
         let cs = CGColorSpaceCreateDeviceRGB()
         let bi = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
         guard let ctx = CGContext(data: &buffer, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: cs, bitmapInfo: bi) else {
             return nil
         }
+        // Center rangefinder crosshair
+        let cx = CGFloat(width) * 0.5
+        let cy = CGFloat(height) * 0.5
+        ctx.setStrokeColor(NSColor.cyan.cgColor)
+        ctx.setLineWidth(1.5)
+        ctx.move(to: CGPoint(x: cx - 10, y: cy)); ctx.addLine(to: CGPoint(x: cx + 10, y: cy))
+        ctx.move(to: CGPoint(x: cx, y: cy - 10)); ctx.addLine(to: CGPoint(x: cx, y: cy + 10))
+        ctx.strokePath()
+        let cTxt = String(format: "%.2fm", centerMeters) as NSString
+        let cAttrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .bold),
+            .foregroundColor: NSColor.cyan,
+            .backgroundColor: NSColor.black.withAlphaComponent(0.7)
+        ]
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+        cTxt.draw(at: CGPoint(x: cx + 8, y: cy - 16), withAttributes: cAttrs)
+        NSGraphicsContext.restoreGraphicsState()
         for det in detections {
             // Convert top-left normRect to CoreGraphics bottom-left coords
             let cgRect = CGRect(
