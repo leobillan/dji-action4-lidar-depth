@@ -1,20 +1,21 @@
-# ActionVision LiDAR — Samsung Galaxy S25 (One UI Edition)
+# ScanTag (Open Source)
 
 <p align="center">
-  <img src="docs/assets/logo.png" width="96" alt="ActionVision LiDAR Logo" />
+  <img src="docs/assets/logo.png" width="96" alt="ScanTag Logo" />
 </p>
 
-**Native Android One UI 3D LiDAR Point Cloud, 360° AI Room Scan, &amp; YOLOv8n Object Distance Tracking — Optimized for Samsung Galaxy S25 (`arm64-v8a`, 120Hz).**
+**Open-source AR 3D Room Scanner &amp; Cloud AI Price Tagger — Samsung One UI (Galaxy S25) &amp; iPhone (Liquid Glass `.ipa`).**
 
-- **Download Latest APK (`v4.0.0`):** https://github.com/leobillan/dji-action4-lidar-depth/releases/tag/v4.0.0
-- **Website &amp; Update Banner:** https://leobillan.github.io/dji-action4-lidar-depth/
-- **WebGL 3D + Neural AI Viewer:** https://leobillan.github.io/dji-action4-lidar-depth/viewer.html
+- **Website:** https://leobillan.github.io/dji-action4-lidar-depth/
+- **Latest Release (`scantag-v1.0.0`):** https://github.com/leobillan/dji-action4-lidar-depth/releases/tag/scantag-v1.0.0
 
 ---
 
-## Galaxy S25 Optimizations (v4.0.0)
+## Features
 
-- **Samsung One UI Native Design:** True OLED `#000000` canvas, `#17171A` `26dp` rounded cards, `#0381FE` One UI Blue, Galaxy AI gradient pills (`✦`), thumb-reachable bottom controls, and adaptive squircle icon.
-- **In-App Update Banner:** Automatically checks GitHub Releases for newer versions and surfaces a One UI update banner at the top of the app.
-- **120Hz OpenGL ES 3.0 + 250k Points (3 cm Voxels):** Requests 120Hz Dynamic AMOLED refresh rate, fuses full `3×3` `TYPE_ROTATION_VECTOR` gyro + `CameraX` + `MiDaS Small` TFLite (6-thread XNNPACK) with temporal EMA smoothing and a 360° compass HUD.
-- **On-Device YOLOv8n + Center Rangefinder:** Real-time object bounding boxes + metric distance (`m`), external USB-C UVC camera support (DJI Osmo Action 4), 32 LiDAR effects, and `.ply` export to Downloads.
+- **3D Room Scan &amp; Revisit:** High-definition 3D particle point cloud (`250,000` points / `3 cm` voxels on Galaxy S25 `120Hz` OpenGL ES 3.0; `SceneKit` + `SCNParticleSystem` on iPhone). Save your room and revisit/navigate inside it anytime.
+- **Cloud Vision AI Object &amp; Price Detection:** Uses **Cloud Vision AI** (`Gemini 2.5 Flash`, `OpenAI GPT-4o-mini`, or `OpenRouter`) to identify exact products (e.g., `Bambu Lab P2S`) and display **circled price tags** (`✦ Bambu Lab P2S • €799`).
+- **Live Internet Price Sheet:** Tap any circled price tag to open an in-app bottom sheet (`WebView` / `WKWebView`) showing live web prices.
+- **Native Platform Design:**
+  - **Android (`ScanTag-v1.0.0-GalaxyS25.apk`):** Strict Samsung One UI Native Design (`#000000` OLED, `#17171A` `26dp` cards, `#0381FE`, Galaxy AI `✦` pills, thumb-reach bottom controls, update banner).
+  - **iOS (`ScanTag-v1.0.0-iOS-unsigned.ipa`):** Native Apple Liquid Glass SwiftUI interface (`.ultraThinMaterial`, concentric `30pt` rounded viewport, floating glass pill bar).

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ActionVision LiDAR — Samsung Galaxy S25 One UI Edition</title>
+  <title>ScanTag — Open Source 3D Room Scanner &amp; Cloud AI Price Tagger</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <style>
     :root {
@@ -25,9 +25,8 @@
       min-height: 100vh;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px 64px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 18px 16px 64px; }
 
-    /* One UI Update Banner */
     .update-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       background: var(--bg-surface);
@@ -52,16 +51,14 @@
       color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none;
     }
 
-    /* One UI Top Viewing Area */
     .viewing-header { text-align: center; padding: 20px 12px 26px; }
-    .squircle-logo { width: 88px; height: 88px; border-radius: 28%; margin: 0 auto 18px; display: block; }
+    .squircle-logo { width: 92px; height: 92px; border-radius: 28%; margin: 0 auto 18px; display: block; }
     h1 {
-      font-size: clamp(32px, 5vw, 42px);
+      font-size: clamp(32px, 5vw, 44px);
       font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 10px;
     }
-    .subtitle { max-width: 600px; margin: 0 auto 18px; color: var(--text-secondary); font-size: 15px; }
+    .subtitle { max-width: 640px; margin: 0 auto 18px; color: var(--text-secondary); font-size: 15px; }
 
-    /* One UI Grouped Cards (26px radius) */
     .oneui-card {
       background: var(--bg-surface);
       border-radius: 26px;
@@ -95,46 +92,47 @@
   <div class="wrap">
     <div class="update-banner">
       <div class="update-text">
-        <span class="ai-star">✦ Update v4.0.0 available</span> — Optimized exclusively for Samsung Galaxy S25 (120Hz, arm64-v8a, One UI)
+        <span class="ai-star">✦ ScanTag v1.0.0 (Open Source)</span> — Cloud AI 3D Room Scanner &amp; Price Tagger for Galaxy S25 &amp; iPhone
       </div>
-      <a class="update-cta" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v4.0.0/ActionVision-LiDAR-v4.0.0-GalaxyS25.apk">Download v4.0.0</a>
+      <a class="update-cta" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/tag/scantag-v1.0.0">Get v1.0.0</a>
     </div>
 
     <section class="viewing-header">
-      <img class="squircle-logo" src="assets/logo.png" alt="ActionVision LiDAR logo" />
-      <h1>ActionVision LiDAR</h1>
-      <p class="subtitle">Native Samsung One UI 3D LiDAR scanner, 360° AI room mapping, and YOLOv8n depth vision — built for Galaxy S25.</p>
+      <img class="squircle-logo" src="assets/logo.png" alt="ScanTag logo" />
+      <h1>ScanTag</h1>
+      <p class="subtitle">Scan your entire room into a high-definition 3D particle cloud, revisit it anytime, identify objects with Cloud Vision AI (e.g., Bambu Lab P2S), and inspect circled live prices on the web.</p>
     </section>
 
     <section class="oneui-card">
-      <div class="card-title">Samsung Galaxy S25 Edition (v4.0.0)</div>
-      <div class="card-sub">Pure 64-bit arm64-v8a APK with 120Hz OpenGL ES 3.0, 250k-point 3cm voxel room scanning, XNNPACK 6-thread MiDaS + YOLOv8n, and in-app update banner.</div>
+      <div class="card-title">Download ScanTag (Open Source)</div>
+      <div class="card-sub">Native Samsung One UI (Galaxy S25 120Hz arm64-v8a) and native iPhone Liquid Glass (.ipa unsigned for AltStore / SideStore / Sideloadly).</div>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v4.0.0/ActionVision-LiDAR-v4.0.0-GalaxyS25.apk">Download Android APK (v4.0.0)</a>
-        <a class="btn btn-ai" href="viewer.html">✦ Open WebGL 3D + neural AI</a>
+        <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/scantag-v1.0.0/ScanTag-v1.0.0-GalaxyS25.apk">Android Galaxy S25 (.apk)</a>
+        <a class="btn btn-ai" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/scantag-v1.0.0/ScanTag-v1.0.0-iOS-unsigned.ipa">✦ iPhone Liquid Glass (.ipa)</a>
+        <a class="btn" href="viewer.html">WebGL 3D Viewer</a>
       </div>
     </section>
 
     <section class="oneui-card">
-      <div class="card-title">Optimized for Galaxy S25</div>
+      <div class="card-title">How ScanTag works</div>
       <div class="item-row">
-        <div class="item-title">360° AI room scan (250,000 points • 3 cm voxels)</div>
-        <div class="item-desc">Turn slowly around the room to fuse 3×3 gyroscope orientation and temporal EMA MiDaS depth into an ultra-dense OpenGL ES 3.0 point cloud at 120Hz.</div>
+        <div class="item-title">High-definition 3D particle room scan + Revisit</div>
+        <div class="item-desc">Capture your entire room in 3D with glowing scan particles and save it locally so you can revisit and orbit inside your room anytime.</div>
       </div>
       <div class="item-divider"></div>
       <div class="item-row">
-        <div class="item-title">On-device YOLOv8n + center rangefinder</div>
-        <div class="item-desc">6-thread XNNPACK TensorFlow Lite inference detects 80 object classes with real-time metric distance and a center rangefinder crosshair.</div>
+        <div class="item-title">Cloud Vision AI object &amp; price tagging</div>
+        <div class="item-desc">Analyzes room snapshots via Cloud Vision AI (Gemini 2.5 Flash / OpenAI GPT-4o / OpenRouter) to recognize exact products like a Bambu Lab P2S and circle their price in AR.</div>
       </div>
       <div class="item-divider"></div>
       <div class="item-row">
-        <div class="item-title">DJI Osmo Action 4 USB-C + 32 LiDAR modes</div>
-        <div class="item-desc">Switch between Back, Front, and External USB-C UVC cameras, explore 32 LiDAR shaders, and export .ply models to Downloads.</div>
+        <div class="item-title">In-app live web price lookup sheet</div>
+        <div class="item-desc">Tap any circled price tag to open a bottom-anchored One UI / Liquid Glass web pane comparing live internet prices.</div>
       </div>
     </section>
 
     <footer>
-      <p>ActionVision LiDAR v4.0.0 (Android Only) • <a href="https://github.com/leobillan/dji-action4-lidar-depth/releases">Releases</a> • <a href="https://github.com/leobillan/dji-action4-lidar-depth/issues/new">Feedback</a></p>
+      <p>ScanTag Open Source • <a href="https://github.com/leobillan/dji-action4-lidar-depth">GitHub</a> • <a href="https://github.com/leobillan/dji-action4-lidar-depth/releases">Releases</a></p>
     </footer>
   </div>
 </body>

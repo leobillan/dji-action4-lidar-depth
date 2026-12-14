@@ -2,6 +2,13 @@ package com.leobillan.actionvisionlidar
 
 import android.content.Intent
 import android.net.Uri
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.EditText
+import android.widget.HorizontalScrollView
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
@@ -60,6 +67,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var seekPointSize: SeekBar
     private lateinit var switchYolo: SwitchCompat
     private lateinit var effectChipsContainer: LinearLayout
+    private lateinit var priceTagsScroll: HorizontalScrollView
+    private lateinit var priceTagsContainer: LinearLayout
+    @Volatile private var lastCameraBitmap: Bitmap? = null
 
     private lateinit var aiEngine: AiDepthAndYolo
     private val aiExecutor = Executors.newSingleThreadExecutor()
@@ -115,6 +125,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         seekPointSize = findViewById(R.id.seekPointSize)
         switchYolo = findViewById(R.id.switchYolo)
         effectChipsContainer = findViewById(R.id.effectChipsContainer)
+        priceTagsScroll = findViewById(R.id.priceTagsScroll)
+        priceTagsContainer = findViewById(R.id.priceTagsContainer)
+        lidarOverlay.onPriceTagTapped = { tag -> openPriceSheet(tag) }
 
         aiEngine = AiDepthAndYolo(this)
         tvYoloBadge.text = aiEngine.aiStatus
@@ -196,12 +209,29 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         findViewById<Button>(R.id.btnClear).setOnClickListener {
-            glPointCloud.clearPoints()
-            glPointCloud.resetCamera()
-            visitedSectors.fill(false)
-            roomCompass.updateCoverage(visitedSectors, 0f)
-            lastCaptureYawDeg = -999f
-            tvStatsBadge.text = "0° • 0 pts"
+            openSettingsSheet()
+        }
+
+        findViewById<Button>(R.id.btnCloudAnalyze).setOnClickListener {
+            runCloudAiAnalysis()
+        }
+
+        findViewById<Button>(R.id.btnRevisit).setOnClickListener {
+            val savedFile = File(filesDir, "saved_room.ply")
+            if (isScanningRoom || glPointCloud.getPointCount() > 4000) {
+                savedFile.writeText(glPointCloud.exportPlyString())
+                isScanningRoom = false
+                btnScan.text = "✦ Start 3D room scan"
+                Toast.makeText(this, "Room saved! Tap Revisit anytime to explore.", Toast.LENGTH_SHORT).show()
+            } else if (savedFile.exists()) {
+                val n = glPointCloud.loadPlyString(savedFile.readText())
+                mode3D = true
+                updateTabUI()
+                tvStatsBadge.text = "Saved • ${n / 1000}k pts"
+                tvScanHint.text = "Revisiting saved 3D room • Drag to orbit"
+            } else {
+                Toast.makeText(this, "Scan a room first, then tap Revisit to save/load.", Toast.LENGTH_SHORT).show()
+            }
         }
 
         findViewById<Button>(R.id.btnSwitchCam).setOnClickListener {
@@ -338,6 +368,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun processFrame(frame: Bitmap) {
+        lastCameraBitmap = frame
         val t0 = System.nanoTime()
         val (depthMap, dims) = aiEngine.estimateDepth(frame)
         val dw = dims.first
@@ -464,6 +495,148 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         } catch (e: Exception) {
             Toast.makeText(this, "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun runCloudAiAnalysis() {
+        val bmp = lastCameraBitmap ?: run {
+            Toast.makeText(this, "Waiting for camera frame...", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val prefs = getSharedPreferences("scantag", MODE_PRIVATE)
+        val provider = prefs.getString("provider", "gemini") ?: "gemini"
+        val apiKey = prefs.getString("api_key", "") ?: ""
+        if (apiKey.isBlank()) {
+            openSettingsSheet()
+            Toast.makeText(this, "Enter your Cloud AI key (Gemini / OpenAI / OpenRouter)", Toast.LENGTH_LONG).show()
+            return
+        }
+        tvYoloBadge.text = "✦ Analyzing room in Cloud AI..."
+        aiExecutor.execute {
+            val (tags, status) = CloudAiAnalyzer.analyzeRoomFrame(bmp, provider, apiKey)
+            runOnUiThread {
+                tvYoloBadge.text = status
+                lidarOverlay.updateCloudTags(tags)
+                renderPricePills(tags)
+                if (tags.isNotEmpty()) {
+                    mode3D = false
+                    updateTabUI()
+                }
+            }
+        }
+    }
+
+    private fun renderPricePills(tags: List<CloudPriceTag>) {
+        priceTagsContainer.removeAllViews()
+        if (tags.isEmpty()) {
+            priceTagsScroll.visibility = View.GONE
+            return
+        }
+        priceTagsScroll.visibility = View.VISIBLE
+        for (tag in tags) {
+            val tv = TextView(this).apply {
+                text = "✦ ${tag.name} • ${tag.priceText}"
+                textSize = 12.5f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary))
+                setBackgroundResource(R.drawable.oneui_galaxy_ai_pill)
+                setPadding(30, 16, 30, 16)
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.marginEnd = 12
+                layoutParams = lp
+                setOnClickListener { openPriceSheet(tag) }
+            }
+            priceTagsContainer.addView(tv)
+        }
+    }
+
+    private fun openPriceSheet(tag: CloudPriceTag) {
+        val dialog = BottomSheetDialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_surface))
+            setPadding(28, 28, 28, 28)
+        }
+        val title = TextView(this).apply {
+            text = "✦ ${tag.name} — ${tag.priceText}"
+            textSize = 18f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary))
+            setPadding(0, 0, 0, 16)
+        }
+        val web = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            webViewClient = WebViewClient()
+            val q = Uri.encode("${tag.name} price")
+            loadUrl("https://www.google.com/search?tbm=shop&q=$q")
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 900)
+        }
+        root.addView(title)
+        root.addView(web)
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun openSettingsSheet() {
+        val prefs = getSharedPreferences("scantag", MODE_PRIVATE)
+        val dialog = BottomSheetDialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_surface))
+            setPadding(36, 32, 36, 36)
+        }
+        val title = TextView(this).apply {
+            text = "✦ ScanTag Cloud AI & Room Settings"
+            textSize = 18f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary))
+            setPadding(0, 0, 0, 16)
+        }
+        val rg = RadioGroup(this)
+        val rbGemini = RadioButton(this).apply { text = "Gemini 2.5 Flash (Cloud)"; id = View.generateViewId(); setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary)) }
+        val rbOpenAI = RadioButton(this).apply { text = "OpenAI GPT-4o-mini (Cloud)"; id = View.generateViewId(); setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary)) }
+        val rbOpenRouter = RadioButton(this).apply { text = "OpenRouter Vision (Cloud)"; id = View.generateViewId(); setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary)) }
+        rg.addView(rbGemini); rg.addView(rbOpenAI); rg.addView(rbOpenRouter)
+        when (prefs.getString("provider", "gemini")) {
+            "openai" -> rg.check(rbOpenAI.id)
+            "openrouter" -> rg.check(rbOpenRouter.id)
+            else -> rg.check(rbGemini.id)
+        }
+        val keyInput = EditText(this).apply {
+            hint = "Paste Cloud AI API key"
+            setText(prefs.getString("api_key", ""))
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_secondary))
+        }
+        val btnSave = Button(this).apply {
+            text = "Save Cloud AI Key"
+            setBackgroundResource(R.drawable.oneui_pill_primary)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.oneui_text_primary))
+            setOnClickListener {
+                val prov = when (rg.checkedRadioButtonId) {
+                    rbOpenAI.id -> "openai"
+                    rbOpenRouter.id -> "openrouter"
+                    else -> "gemini"
+                }
+                prefs.edit().putString("provider", prov).putString("api_key", keyInput.text.toString().trim()).apply()
+                dialog.dismiss()
+                Toast.makeText(this@MainActivity, "Cloud AI saved ($prov)", Toast.LENGTH_SHORT).show()
+            }
+        }
+        val btnClearScan = Button(this).apply {
+            text = "Clear 3D Room Scan"
+            setOnClickListener {
+                glPointCloud.clearPoints(); glPointCloud.resetCamera(); visitedSectors.fill(false)
+                roomCompass.updateCoverage(visitedSectors, 0f); lastCaptureYawDeg = -999f
+                tvStatsBadge.text = "0° • 0 pts"; dialog.dismiss()
+            }
+        }
+        val btnExportPly = Button(this).apply {
+            text = "Export .PLY to Downloads"
+            setOnClickListener { exportPlyToDownloads(); dialog.dismiss() }
+        }
+        root.addView(title); root.addView(rg); root.addView(keyInput); root.addView(btnSave); root.addView(btnClearScan); root.addView(btnExportPly)
+        dialog.setContentView(root)
+        dialog.show()
     }
 
     private fun checkForUpdates() {

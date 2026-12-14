@@ -35,9 +35,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ActionVision LiDAR"
+                android:text="ScanTag"
                 android:textColor="@color/oneui_text_primary"
-                android:textSize="26sp"
+                android:textSize="28sp"
                 android:fontFamily="sans-serif-light"
                 android:letterSpacing="-0.02" />
 
@@ -45,7 +45,7 @@
                 android:id="@+id/tvSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Galaxy S25 • 3D room scan and neural depth"
+                android:text="Cloud AI 3D room &amp; price scanner"
                 android:textColor="@color/oneui_text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>
@@ -84,7 +84,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="✦ v4.0.0 • Galaxy S25 120Hz • Checking updates..."
+            android:text="✦ ScanTag v1.0 • Galaxy S25 • Checking updates..."
             android:textColor="@color/oneui_text_primary"
             android:textSize="12.5sp"
             android:textStyle="bold" />
@@ -160,6 +160,22 @@
             android:textSize="11.5sp"
             android:textStyle="bold" />
     </FrameLayout>
+
+    <!-- Detected Cloud AI Price Tags Strip -->
+    <HorizontalScrollView
+        android:id="@+id/priceTagsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/priceTagsContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 
     <!-- One UI Thumb Interaction Area (Bottom 60%) -->
     <!-- Segmented Mode Pill -->
@@ -293,45 +309,64 @@
             android:text="✦ Start 3D room scan"
             android:textAllCaps="false"
             android:textColor="@color/oneui_text_primary"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnClear"
-            android:layout_width="64dp"
+            android:id="@+id/btnCloudAnalyze"
+            android:layout_width="86dp"
             android:layout_height="48dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/oneui_squircle_btn"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/oneui_pill_primary"
             app:backgroundTint="@null"
-            android:text="Clear"
+            android:text="✦ Price AI"
             android:textAllCaps="false"
             android:textColor="@color/oneui_text_primary"
-            android:textSize="12.5sp" />
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnRevisit"
+            android:layout_width="64dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/oneui_squircle_btn"
+            app:backgroundTint="@null"
+            android:text="Revisit"
+            android:textAllCaps="false"
+            android:textColor="@color/oneui_cyan"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnSwitchCam"
-            android:layout_width="64dp"
+            android:layout_width="50dp"
             android:layout_height="48dp"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/oneui_squircle_btn"
             app:backgroundTint="@null"
             android:text="Cam"
             android:textAllCaps="false"
             android:textColor="@color/oneui_text_primary"
-            android:textSize="12.5sp" />
+            android:textSize="11.5sp" />
+
+        <Button
+            android:id="@+id/btnClear"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/oneui_squircle_btn"
+            app:backgroundTint="@null"
+            android:text="⚙"
+            android:textAllCaps="false"
+            android:textColor="@color/oneui_text_primary"
+            android:textSize="15sp" />
 
         <Button
             android:id="@+id/btnExport"
-            android:layout_width="64dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/oneui_squircle_btn"
-            app:backgroundTint="@null"
-            android:text=".ply"
-            android:textAllCaps="false"
-            android:textColor="@color/oneui_cyan"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone" />
     </LinearLayout>
 
 </LinearLayout>

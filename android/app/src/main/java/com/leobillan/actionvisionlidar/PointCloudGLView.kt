@@ -92,6 +92,8 @@ class PointCloudGLView @JvmOverloads constructor(
 
     fun exportPlyString(): String = renderer.toPly()
 
+    fun loadPlyString(ply: String): Int = renderer.fromPly(ply)
+
     private class CloudRenderer : Renderer {
         private val maxPoints = 250_000
         private val posArray = FloatArray(maxPoints * 3)
@@ -217,6 +219,33 @@ class PointCloudGLView @JvmOverloads constructor(
                     }
                 }
                 dirty = true
+            }
+        }
+
+        fun fromPly(ply: String): Int {
+            synchronized(lock) {
+                val lines = ply.lines()
+                val headerEnd = lines.indexOfFirst { it.trim() == "end_header" }
+                if (headerEnd < 0) return 0
+                currentCount = 0
+                writeCursor = 0
+                occupiedVoxels.clear()
+                for (i in (headerEnd + 1) until lines.size) {
+                    val parts = lines[i].trim().split(" ")
+                    if (parts.size >= 6 && currentCount < maxPoints) {
+                        val dst = writeCursor * 3
+                        posArray[dst] = parts[0].toFloatOrNull() ?: continue
+                        posArray[dst + 1] = parts[1].toFloatOrNull() ?: continue
+                        posArray[dst + 2] = parts[2].toFloatOrNull() ?: continue
+                        colArray[dst] = (parts[3].toIntOrNull() ?: 255) / 255f
+                        colArray[dst + 1] = (parts[4].toIntOrNull() ?: 255) / 255f
+                        colArray[dst + 2] = (parts[5].toIntOrNull() ?: 255) / 255f
+                        writeCursor++
+                        currentCount++
+                    }
+                }
+                dirty = true
+                return currentCount
             }
         }
 
