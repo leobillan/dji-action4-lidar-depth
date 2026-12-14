@@ -2,12 +2,15 @@
 <resources>
     <color name="oneui_bg">#000000</color>
     <color name="oneui_surface">#17171A</color>
-    <color name="oneui_surface_elevated">#222227</color>
-    <color name="oneui_stroke">#2E2E35</color>
-    <color name="oneui_blue">#3E91FF</color>
-    <color name="oneui_cyan">#00D2FF</color>
-    <color name="oneui_red">#FF453A</color>
-    <color name="oneui_green">#30D158</color>
+    <color name="oneui_surface_elevated">#242429</color>
+    <color name="oneui_stroke">#2C2C30</color>
+    <color name="oneui_blue">#0381FE</color>
+    <color name="oneui_cyan">#00C6FF</color>
+    <color name="oneui_ai_start">#2575FC</color>
+    <color name="oneui_ai_mid">#6A11CB</color>
+    <color name="oneui_ai_end">#00C6FF</color>
+    <color name="oneui_red">#EF4444</color>
+    <color name="oneui_green">#16A34A</color>
     <color name="oneui_text_primary">#FAFAFC</color>
-    <color name="oneui_text_secondary">#9B9CA6</color>
+    <color name="oneui_text_secondary">#8E8E93</color>
 </resources>

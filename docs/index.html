@@ -2,159 +2,188 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ActionVision LiDAR — macOS, Android One UI &amp; Web 3D LiDAR + Real AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ActionVision LiDAR — Native One UI, macOS &amp; Web 3D LiDAR</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <style>
     :root {
-      --bg: #08090e;
-      --card: rgba(255, 255, 255, 0.045);
-      --border: rgba(255, 255, 255, 0.11);
-      --text: #f5f7fc;
-      --muted: #98a2b7;
-      --accent: #6c5ce7;
-      --oneui: #3e91ff;
-      --beta: #ff9f0a;
-      --cyan: #00d2ff;
+      --bg-canvas: #000000;
+      --bg-surface: #17171A;
+      --bg-surface-sub: #242429;
+      --border-divider: #2C2C30;
+      --text-primary: #FAFAFC;
+      --text-secondary: #8E8E93;
+      --accent-primary: #0381FE;
+      --accent-tint: rgba(3, 129, 254, 0.14);
+      --ai-gradient: linear-gradient(135deg, #2575FC 0%, #6A11CB 50%, #00C6FF 100%);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(108,92,231,0.22), transparent 60%),
-        radial-gradient(800px 500px at 90% 10%, rgba(0,210,255,0.14), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-      line-height: 1.55;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      line-height: 1.45;
       min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
     }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
-    nav {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 28px; flex-wrap: wrap;
-    }
-    .nav-brand {
-      display: flex; align-items: center; gap: 12px;
-      font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none;
-    }
-    .nav-brand img { width: 34px; height: 34px; border-radius: 9px; }
-    .nav-links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
-    .nav-links a { color: var(--muted); text-decoration: none; }
-    .nav-links a:hover { color: var(--text); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 64px; }
 
-    .hero { text-align: center; padding: 24px 10px 36px; }
-    .hero-logo {
-      width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 20px; display: block;
-      box-shadow: 0 20px 50px rgba(108, 92, 231, 0.35);
+    /* One UI Top Viewing Area */
+    .viewing-header {
+      text-align: center;
+      padding: 28px 12px 28px;
     }
-    .pill {
-      display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 12px;
-      border-radius: 999px; background: rgba(0, 210, 255, 0.12);
-      border: 1px solid rgba(0, 210, 255, 0.35); color: #8be9ff; margin-bottom: 16px;
+    .squircle-logo {
+      width: 88px; height: 88px;
+      border-radius: 28%;
+      margin: 0 auto 18px;
+      display: block;
     }
     h1 {
-      font-size: clamp(30px, 5vw, 52px); font-weight: 800;
-      letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 16px;
+      font-size: clamp(32px, 5vw, 42px);
+      font-weight: 300;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
     }
-    .subtitle { max-width: 700px; margin: 0 auto 28px; color: var(--muted); font-size: clamp(15px, 2.2vw, 18px); }
-    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .subtitle {
+      max-width: 620px;
+      margin: 0 auto 18px;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+    .ai-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 9999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-divider);
+      font-size: 12.5px; font-weight: 500; color: var(--text-primary);
+    }
+    .ai-star {
+      background: var(--ai-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    /* One UI Grouped Cards (26px radius, tonal contrast, no drop shadows) */
+    .oneui-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .card-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 20px; border-radius: 14px; font-weight: 600; font-size: 14.5px;
-      text-decoration: none; border: 1px solid var(--border); color: var(--text); background: var(--card);
-      transition: transform 0.15s ease, background 0.15s ease;
+      min-height: 48px; padding: 0 22px;
+      border-radius: 9999px;
+      font-size: 15px; font-weight: 600;
+      text-decoration: none;
+      color: var(--text-primary);
+      background: var(--bg-surface-sub);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
     }
-    .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.09); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), #4834d4); border-color: rgba(255,255,255,0.2); }
-    .btn-android { background: linear-gradient(135deg, var(--oneui), #1b6fe8); border-color: rgba(255,255,255,0.2); }
-    .btn-web { background: linear-gradient(135deg, #0099cc, #006699); border-color: rgba(255,255,255,0.2); }
-    .btn-beta {
-      background: rgba(255, 159, 10, 0.14);
-      border-color: rgba(255, 159, 10, 0.45);
-      color: #ffd188;
-    }
-    .beta-box {
-      margin: 26px auto 0; max-width: 760px; padding: 18px;
-      border-radius: 18px; background: rgba(255, 159, 10, 0.06);
-      border: 1px solid rgba(255, 159, 10, 0.28);
-    }
-    .beta-title { font-size: 13px; font-weight: 700; color: #ffb340; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .note { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent-primary); color: #FFFFFF; }
+    .btn-ai { background: var(--ai-gradient); color: #FFFFFF; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
-    .card h3 { font-size: 16px; margin-bottom: 8px; }
-    .card p { font-size: 14px; color: var(--muted); }
-    footer { text-align: center; margin-top: 48px; font-size: 13px; color: var(--muted); }
-    footer a { color: #b7c2da; }
+    .item-row { padding: 14px 0; }
+    .item-divider { height: 1px; background: var(--border-divider); margin: 0 4px; }
+    .item-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .item-desc { font-size: 14px; color: var(--text-secondary); }
+
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 4px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 600; font-size: 17px; color: var(--text-primary); text-decoration: none;
+    }
+    .nav-brand img { width: 30px; height: 30px; border-radius: 28%; }
+    .nav-links { display: flex; gap: 14px; font-size: 14px; }
+    .nav-links a { color: var(--text-secondary); text-decoration: none; }
+
+    footer { text-align: center; margin-top: 28px; font-size: 12.5px; color: var(--text-secondary); }
+    footer a { color: var(--accent-primary); text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <nav>
+    <nav class="nav-bar">
       <a class="nav-brand" href="#">
         <img src="assets/logo.png" alt="ActionVision LiDAR" />
         <span>ActionVision LiDAR</span>
       </a>
       <div class="nav-links">
-        <a href="viewer.html">Live Web 3D + AI Viewer</a>
-        <a href="https://github.com/leobillan/dji-action4-lidar-depth/releases">Releases &amp; Betas</a>
+        <a href="viewer.html">Web viewer</a>
+        <a href="https://github.com/leobillan/dji-action4-lidar-depth/releases">Releases</a>
         <a href="https://github.com/leobillan/dji-action4-lidar-depth">GitHub</a>
-        <a href="https://github.com/leobillan/dji-action4-lidar-depth/issues/new">Feedback</a>
       </div>
     </nav>
 
-    <section class="hero">
-      <img class="hero-logo" src="assets/logo.png" alt="ActionVision LiDAR Logo" />
-      <div class="pill">Stable v3.1.0 &amp; Beta v3.2.0-beta.1 • Real Neural AI (Depth Anything V2 + MiDaS + YOLOv8n)</div>
-      <h1>Real-Time 3D LiDAR Point Cloud, 360° Room Scan &amp; Neural AI</h1>
-      <p class="subtitle">
-        Turn your DJI Osmo Action 4, Mac camera, or Samsung Galaxy into an interactive 3D LiDAR scanner with 32 sensor visualization modes, on-device Neural Depth AI, and YOLOv8n / COCO-SSD object distance tracking.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.1.0/ActionVision-LiDAR-v3.0.0-macOS.dmg">
-          Stable macOS (.dmg)
-        </a>
-        <a class="btn btn-android" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.1.0/ActionVision-LiDAR-v3.1.0-OneUI.apk">
-          Stable Android One UI (.apk)
-        </a>
-        <a class="btn btn-web" href="viewer.html">
-          Open WebGL 3D + Neural AI
-        </a>
-      </div>
-
-      <div class="beta-box">
-        <div class="beta-title">Beta Channel — v3.2.0-beta.1 (Latest Experimental Builds)</div>
-        <div class="cta-row">
-          <a class="btn btn-beta" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.2.0-beta.1/ActionVision-LiDAR-v3.2.0-beta.1-macOS.dmg">
-            macOS Beta (.dmg)
-          </a>
-          <a class="btn btn-beta" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.2.0-beta.1/ActionVision-LiDAR-v3.2.0-beta.1-OneUI.apk">
-            Android One UI Beta (.apk)
-          </a>
-        </div>
-      </div>
-
-      <p class="note">macOS 14+ Apple Silicon (CoreML) • Android 8.0+ Samsung One UI (TFLite) • Browser WebGPU/WASM AI</p>
+    <section class="viewing-header">
+      <img class="squircle-logo" src="assets/logo.png" alt="ActionVision LiDAR logo" />
+      <h1>ActionVision LiDAR</h1>
+      <p class="subtitle">Real-time 3D LiDAR point cloud, 360° room scanning, and neural depth for DJI Osmo Action 4, Samsung One UI, macOS, and Web.</p>
+      <span class="ai-pill"><span class="ai-star">✦</span> Galaxy AI &amp; CoreML neural depth • v3.2.0-beta.1</span>
     </section>
 
-    <section class="grid">
-      <div class="card">
-        <h3>360° AI Room Scan (Android One UI)</h3>
-        <p>Portrait Samsung One UI design with adaptive squircle icon, 360° compass HUD, 5cm 3D voxel deduplication, 1m×1m floor grid, and full 3×3 gyro + MiDaS TFLite fusion.</p>
+    <section class="oneui-card">
+      <div class="card-title">Beta channel (v3.2.0-beta.1)</div>
+      <div class="card-sub">Latest experimental builds with native One UI 360° room scan, temporal EMA depth smoothing, and WebGPU neural AI.</div>
+      <div class="cta-row">
+        <a class="btn btn-ai" href="viewer.html">✦ Open WebGL 3D + neural AI</a>
+        <a class="btn btn-primary" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.2.0-beta.1/ActionVision-LiDAR-v3.2.0-beta.1-OneUI.apk">Download Android One UI beta (.apk)</a>
+        <a class="btn" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.2.0-beta.1/ActionVision-LiDAR-v3.2.0-beta.1-macOS.dmg">Download macOS beta (.dmg)</a>
       </div>
-      <div class="card">
-        <h3>Native macOS CoreML + SceneKit</h3>
-        <p>60 FPS MSAA 4X SceneKit 3D point cloud powered by <code>DepthAnythingV2SmallF16P8.mlmodelc</code> + <code>yolov8n.mlmodelc</code> with automatic DJI Osmo Action 4 detection.</p>
+    </section>
+
+    <section class="oneui-card">
+      <div class="card-title">Stable releases (v3.1.0)</div>
+      <div class="card-sub">Verified builds for macOS 14+ Apple Silicon and Android 8.0+ devices.</div>
+      <div class="cta-row">
+        <a class="btn" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.1.0/ActionVision-LiDAR-v3.1.0-OneUI.apk">Stable Android One UI (.apk)</a>
+        <a class="btn" href="https://github.com/leobillan/dji-action4-lidar-depth/releases/download/v3.1.0/ActionVision-LiDAR-v3.0.0-macOS.dmg">Stable macOS (.dmg)</a>
       </div>
-      <div class="card">
-        <h3>Browser Neural AI (WebGPU / WASM)</h3>
-        <p>Run real <strong>Depth Anything V2 Small</strong> + <strong>COCO-SSD</strong> object detection directly in Chrome/Safari with live WebGL 3D point cloud &amp; <code>.PLY</code> export.</p>
+    </section>
+
+    <section class="oneui-card">
+      <div class="card-title">Capabilities</div>
+      <div class="item-row">
+        <div class="item-title">360° AI room scan (Android One UI)</div>
+        <div class="item-desc">Turn slowly around the room to fuse 3×3 gyroscope orientation and MiDaS TFLite depth into a 5 cm voxel-deduplicated OpenGL ES 3.0 point cloud with a 360° compass HUD.</div>
+      </div>
+      <div class="item-divider"></div>
+      <div class="item-row">
+        <div class="item-title">Native macOS CoreML and SceneKit</div>
+        <div class="item-desc">60 FPS MSAA 4X interactive 3D point cloud powered by Depth Anything V2 and YOLOv8n CoreML models, with automatic DJI Osmo Action 4 detection.</div>
+      </div>
+      <div class="item-divider"></div>
+      <div class="item-row">
+        <div class="item-title">Browser neural AI (WebGPU / WASM)</div>
+        <div class="item-desc">Run Depth Anything V2 Small and COCO-SSD object distance detection directly in Chrome or Safari with 1-click .ply export.</div>
       </div>
     </section>
 
     <footer>
-      <p>ActionVision LiDAR • <a href="https://github.com/leobillan/dji-action4-lidar-depth">leobillan/dji-action4-lidar-depth</a></p>
+      <p>ActionVision LiDAR • <a href="https://github.com/leobillan/dji-action4-lidar-depth/issues/new">Send feedback</a></p>
     </footer>
   </div>
 </body>

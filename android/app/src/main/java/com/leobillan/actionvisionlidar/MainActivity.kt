@@ -168,11 +168,11 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 mode3D = true
                 updateTabUI()
                 lastCaptureYawDeg = -999f
-                btnScan.text = "Stop 3D Room Scan"
-                tvScanHint.text = "Turn slowly 360° around the room to build 3D model..."
+                btnScan.text = "Stop 3D room scan"
+                tvScanHint.text = "Turn slowly 360° to scan room"
             } else {
-                btnScan.text = "Start 3D Room Scan"
-                tvScanHint.text = "Drag to Orbit • Pinch to Zoom • Scan Paused"
+                btnScan.text = "✦ Start 3D room scan"
+                tvScanHint.text = "Drag to orbit • Pinch to zoom"
             }
         }
 
