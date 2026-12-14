@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private val rotMatrix = FloatArray(9)
     private val orientationAngles = FloatArray(3)
     private var lastCaptureYawDeg = -999f
+    private var lastCapturePitchDeg = -999f
     private val visitedSectors = BooleanArray(36)
 
     @Volatile private var mode3D = true
@@ -401,8 +402,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     outIdx += 3
                 }
             }
-            if (abs(yawDeg - lastCaptureYawDeg) > 3.5f || lastCaptureYawDeg < -500f) {
+            val pitchDeg = Math.toDegrees(orientationAngles[1].toDouble()).toFloat()
+            if (abs(yawDeg - lastCaptureYawDeg) > 3.5f || abs(pitchDeg - lastCapturePitchDeg) > 4.0f || lastCaptureYawDeg < -500f) {
                 lastCaptureYawDeg = yawDeg
+                lastCapturePitchDeg = pitchDeg
                 glPointCloud.appendFramePoints(pos, col, count, replaceMode = false)
             }
         }
