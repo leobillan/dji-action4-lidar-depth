@@ -317,9 +317,12 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun processFrame(frame: Bitmap) {
+        val t0 = System.nanoTime()
         val (depthMap, dims) = aiEngine.estimateDepth(frame)
         val dw = dims.first
         val dh = dims.second
+        val centerInv = depthMap[(dh / 2) * dw + (dw / 2)].coerceIn(0.05f, 1f)
+        val centerDistM = (0.45f / centerInv).coerceIn(0.3f, 15.0f)
 
         val dets = if (yoloEnabled) aiEngine.detectObjects(frame, depthMap, dw, dh) else emptyList()
 
@@ -341,7 +344,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 }
             }
             outBmp.setPixels(dstPx, 0, dw, 0, 0, dw, dh)
-            lidarOverlay.updateFrame(outBmp, dets)
+            lidarOverlay.updateFrame(outBmp, dets, centerDistM)
         } else if (isScanningRoom) {
             val yawRad = orientationAngles[0]
             val yawDeg = Math.toDegrees(yawRad.toDouble()).toFloat()
@@ -403,14 +406,16 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
         }
 
+        val dtMs = ((System.nanoTime() - t0) / 1_000_000L).coerceAtLeast(1L)
+        val fpsVal = (1000f / dtMs).coerceAtMost(60f).roundToInt()
         val coveredDeg = visitedSectors.count { it } * 10
         val pts = glPointCloud.getPointCount()
         runOnUiThread {
             tvStatsBadge.text = "${coveredDeg}° • ${pts / 1000}k pts"
             tvYoloBadge.text = if (dets.isEmpty()) {
-                "AI: MiDaS + YOLOv8n (${currentEffect.title})"
+                "AI ${fpsVal} FPS (${dtMs}ms) • ${String.format("%.1fm", centerDistM)}"
             } else {
-                "YOLO: ${dets[0].label} (${String.format("%.1fm", dets[0].distanceMeters)}) +${dets.size - 1}"
+                "${fpsVal} FPS • ${dets[0].label} ${String.format("%.1fm", dets[0].distanceMeters)} (+${dets.size - 1})"
             }
         }
     }

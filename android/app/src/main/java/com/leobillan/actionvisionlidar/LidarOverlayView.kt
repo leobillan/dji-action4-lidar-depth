@@ -24,6 +24,7 @@ class LidarOverlayView @JvmOverloads constructor(
 
     private var lidarBitmap: Bitmap? = null
     private var detections: List<YoloDetection> = emptyList()
+    private var centerDistMeters: Float = 0f
 
     private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -40,9 +41,10 @@ class LidarOverlayView @JvmOverloads constructor(
         isFakeBoldText = true
     }
 
-    fun updateFrame(bmp: Bitmap?, dets: List<YoloDetection>) {
+    fun updateFrame(bmp: Bitmap?, dets: List<YoloDetection>, centerMeters: Float) {
         lidarBitmap = bmp
         detections = dets
+        centerDistMeters = centerMeters
         postInvalidate()
     }
 
@@ -51,6 +53,17 @@ class LidarOverlayView @JvmOverloads constructor(
         val bmp = lidarBitmap
         if (bmp != null) {
             canvas.drawBitmap(bmp, null, Rect(0, 0, width, height), null)
+        }
+        // Center rangefinder crosshair
+        if (width > 0 && height > 0 && centerDistMeters > 0f) {
+            val cx = width * 0.5f
+            val cy = height * 0.5f
+            canvas.drawLine(cx - 18f, cy, cx + 18f, cy, boxPaint)
+            canvas.drawLine(cx, cy - 18f, cx, cy + 18f, boxPaint)
+            val distTxt = String.format("%.2fm", centerDistMeters)
+            val tw = textPaint.measureText(distTxt)
+            canvas.drawRoundRect(cx - tw * 0.5f - 12f, cy + 24f, cx + tw * 0.5f + 12f, cy + 64f, 12f, 12f, bgPaint)
+            canvas.drawText(distTxt, cx - tw * 0.5f, cy + 54f, textPaint)
         }
         for (d in detections) {
             val left = d.boxNorm.left * width
