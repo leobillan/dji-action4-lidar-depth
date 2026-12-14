@@ -15,10 +15,10 @@
 ## Features (v3.1.0)
 
 - **Android Native One UI (Portrait + 360° AI Room Scan):**
-  - Vertical Samsung One UI cards (`26dp` rounded corners, AMOLED black, One UI blue pills &amp; squircle buttons).
-  - **AI 3D Room Scanning by turning around:** Fuses `SensorManager` (`TYPE_ROTATION_VECTOR`) + `CameraX` + `MiDaS Small` TFLite depth to build an accumulated 360° 3D point cloud of your room in OpenGL ES 3.0.
-  - On-device `yolov8n.tflite` object detection with metric distance (`m`) + 32 LiDAR effects + `.PLY` export.
+  - Vertical Samsung One UI cards (`26dp` rounded corners, AMOLED black, One UI blue pills, squircle buttons &amp; adaptive squircle icon).
+  - **AI 3D Room Scanning by turning around:** Fuses full `3×3` `SensorManager` (`TYPE_ROTATION_VECTOR`) + `CameraX` + `MiDaS Small` TFLite depth with **5 cm 3D voxel deduplication**, a live **360° Compass Coverage Radar HUD**, mini camera PiP, and a **1m × 1m metric floor grid** in OpenGL ES 3.0.
+  - Supports Back / Front / External USB-C (`LENS_FACING_EXTERNAL`) cameras, center rangefinder crosshair (`m`), live FPS/latency telemetry, on-device `yolov8n.tflite` object detection, 32 LiDAR effects, and `.PLY` export.
 - **macOS Pure Native App (SwiftUI + SceneKit + CoreML):**
-  - Zero Python, zero Terminal. Interactive 3D SceneKit point cloud, 32 LiDAR effects, `DepthAnythingV2SmallF16P8.mlmodelc` + `yolov8n.mlmodelc`, and `.PLY` export.
+  - Zero Python, zero Terminal. Interactive 60 FPS MSAA 4X SceneKit 3D point cloud (zero-alloc index buffer &amp; shared material), 32 LiDAR effects, `DepthAnythingV2SmallF16P8.mlmodelc` + `yolov8n.mlmodelc`, and `.PLY` export.
   - Auto-selects `OsmoAction4` over USB-C UVC or any connected Mac camera.
-- **WebGL 3D Viewer:** Runs directly in Chrome/Safari with live `getUserMedia` camera selection.
+- **WebGL 3D Viewer:** Runs directly in Chrome/Safari with live `getUserMedia` camera selection, 12 LiDAR modes, Auto-Orbit, and 1-click `.PLY` export.
