@@ -23,6 +23,8 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import android.hardware.camera2.CameraMetadata
+import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -67,7 +69,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     @Volatile private var isScanningRoom = false
     @Volatile private var currentEffect = LidarEffect.CRISP_BW
     @Volatile private var depthScale = 2.0f
-    @Volatile private var useFrontCamera = false
+    @Volatile private var cameraModeIndex = 0 // 0=Back, 1=Front, 2=External USB-C
     @Volatile private var yoloEnabled = true
 
     private val requestCamPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -79,6 +81,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         setContentView(R.layout.activity_main)
 
         cameraPreview = findViewById(R.id.cameraPreview)
+        cameraPreview.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         lidarOverlay = findViewById(R.id.lidarOverlay)
         glPointCloud = findViewById(R.id.glPointCloud)
         roomCompass = findViewById(R.id.roomCompass)
@@ -181,7 +184,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         findViewById<Button>(R.id.btnSwitchCam).setOnClickListener {
-            useFrontCamera = !useFrontCamera
+            cameraModeIndex = (cameraModeIndex + 1) % 3
             startCamera()
         }
 
@@ -211,6 +214,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun updateTabUI() {
+        val density = resources.displayMetrics.density
         if (mode3D) {
             tab3dScan.setBackgroundResource(R.drawable.oneui_pill_primary)
             tab3dScan.setTextColor(ContextCompat.getColor(this, R.color.oneui_text_primary))
@@ -219,7 +223,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             glPointCloud.visibility = View.VISIBLE
             roomCompass.visibility = View.VISIBLE
             lidarOverlay.visibility = View.GONE
-            cameraPreview.visibility = View.INVISIBLE
+            val lp = cameraPreview.layoutParams as android.widget.FrameLayout.LayoutParams
+            lp.width = (88 * density).toInt()
+            lp.height = (116 * density).toInt()
+            lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.END
+            lp.setMargins(0, 0, (10 * density).toInt(), (10 * density).toInt())
+            cameraPreview.layoutParams = lp
+            cameraPreview.visibility = View.VISIBLE
+            cameraPreview.bringToFront()
             tvScanHint.visibility = View.VISIBLE
         } else {
             tabLidarYolo.setBackgroundResource(R.drawable.oneui_pill_primary)
@@ -229,7 +240,15 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             glPointCloud.visibility = View.GONE
             roomCompass.visibility = View.GONE
             lidarOverlay.visibility = View.VISIBLE
+            val lp = cameraPreview.layoutParams as android.widget.FrameLayout.LayoutParams
+            lp.width = android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+            lp.height = android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+            lp.gravity = android.view.Gravity.NO_GRAVITY
+            lp.setMargins(0, 0, 0, 0)
+            cameraPreview.layoutParams = lp
             cameraPreview.visibility = View.VISIBLE
+            lidarOverlay.bringToFront()
+            tvYoloBadge.bringToFront()
             tvScanHint.visibility = View.GONE
         }
     }
@@ -262,7 +281,30 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 }
             }
 
-            val selector = if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+            val selector = when (cameraModeIndex) {
+                1 -> CameraSelector.DEFAULT_FRONT_CAMERA
+                2 -> {
+                    val hasExt = provider.availableCameraInfos.any {
+                        Camera2CameraInfo.from(it).getCameraCharacteristic(
+                            android.hardware.camera2.CameraCharacteristics.LENS_FACING
+                        ) == CameraMetadata.LENS_FACING_EXTERNAL
+                    }
+                    if (hasExt) {
+                        CameraSelector.Builder().addCameraFilter { infos ->
+                            infos.filter {
+                                Camera2CameraInfo.from(it).getCameraCharacteristic(
+                                    android.hardware.camera2.CameraCharacteristics.LENS_FACING
+                                ) == CameraMetadata.LENS_FACING_EXTERNAL
+                            }
+                        }.build()
+                    } else {
+                        cameraModeIndex = 0
+                        Toast.makeText(this, "No USB-C External Camera detected — Back Camera", Toast.LENGTH_SHORT).show()
+                        CameraSelector.DEFAULT_BACK_CAMERA
+                    }
+                }
+                else -> CameraSelector.DEFAULT_BACK_CAMERA
+            }
             provider.unbindAll()
             provider.bindToLifecycle(this, selector, preview, analysis)
         }, ContextCompat.getMainExecutor(this))
