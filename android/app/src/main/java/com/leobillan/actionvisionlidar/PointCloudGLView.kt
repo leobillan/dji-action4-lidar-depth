@@ -108,9 +108,14 @@ class PointCloudGLView @JvmOverloads constructor(
         private var program = 0
         private var mvpHandle = 0
         private var sizeHandle = 0
+        private var isLineHandle = 0
         private val projMatrix = FloatArray(16)
         private val viewMatrix = FloatArray(16)
         private val mvpMatrix = FloatArray(16)
+
+        private val gridVertCount: Int
+        private val gridPosBuffer: FloatBuffer
+        private val gridColBuffer: FloatBuffer
 
         private var posBuffer: FloatBuffer = ByteBuffer.allocateDirect(maxPoints * 3 * 4)
             .order(ByteOrder.nativeOrder()).asFloatBuffer()
@@ -128,6 +133,26 @@ class PointCloudGLView @JvmOverloads constructor(
         }
 
         init {
+            val gridPts = ArrayList<Float>()
+            val gridCols = ArrayList<Float>()
+            val yFloor = -1.2f
+            for (i in -5..5) {
+                val f = i.toFloat()
+                val c = if (i == 0) 0.35f else 0.16f
+                // Line along Z
+                gridPts.addAll(listOf(f, yFloor, -5f, f, yFloor, 5f))
+                gridCols.addAll(listOf(c, c + 0.06f, c + 0.14f, c, c + 0.06f, c + 0.14f))
+                // Line along X
+                gridPts.addAll(listOf(-5f, yFloor, f, 5f, yFloor, f))
+                gridCols.addAll(listOf(c, c + 0.06f, c + 0.14f, c, c + 0.06f, c + 0.14f))
+            }
+            gridVertCount = gridPts.size / 3
+            gridPosBuffer = ByteBuffer.allocateDirect(gridPts.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
+                put(gridPts.toFloatArray()); position(0)
+            }
+            gridColBuffer = ByteBuffer.allocateDirect(gridCols.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
+                put(gridCols.toFloatArray()); position(0)
+            }
             seedDemoCloud()
         }
 
@@ -234,11 +259,14 @@ class PointCloudGLView @JvmOverloads constructor(
             val fs = """
                 #version 300 es
                 precision mediump float;
+                uniform float uIsLine;
                 in vec3 vCol;
                 out vec4 fragColor;
                 void main() {
-                    vec2 c = gl_PointCoord - vec2(0.5);
-                    if (dot(c, c) > 0.25) discard;
+                    if (uIsLine < 0.5) {
+                        vec2 c = gl_PointCoord - vec2(0.5);
+                        if (dot(c, c) > 0.25) discard;
+                    }
                     fragColor = vec4(vCol, 1.0);
                 }
             """.trimIndent()
@@ -256,6 +284,7 @@ class PointCloudGLView @JvmOverloads constructor(
             }
             mvpHandle = GLES30.glGetUniformLocation(program, "uMVP")
             sizeHandle = GLES30.glGetUniformLocation(program, "uPointSize")
+            isLineHandle = GLES30.glGetUniformLocation(program, "uIsLine")
         }
 
         override fun onSurfaceChanged(unused: GL10?, width: Int, height: Int) {
@@ -292,11 +321,18 @@ class PointCloudGLView @JvmOverloads constructor(
             GLES30.glUniformMatrix4fv(mvpHandle, 1, false, mvpMatrix, 0)
             GLES30.glUniform1f(sizeHandle, pointSize)
 
+            // Draw 1m x 1m LiDAR floor reference grid
+            GLES30.glUniform1f(isLineHandle, 1f)
             GLES30.glEnableVertexAttribArray(0)
-            GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 12, posBuffer)
+            GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 12, gridPosBuffer)
             GLES30.glEnableVertexAttribArray(1)
-            GLES30.glVertexAttribPointer(1, 3, GLES30.GL_FLOAT, false, 12, colBuffer)
+            GLES30.glVertexAttribPointer(1, 3, GLES30.GL_FLOAT, false, 12, gridColBuffer)
+            GLES30.glDrawArrays(GLES30.GL_LINES, 0, gridVertCount)
 
+            // Draw 3D point cloud
+            GLES30.glUniform1f(isLineHandle, 0f)
+            GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 12, posBuffer)
+            GLES30.glVertexAttribPointer(1, 3, GLES30.GL_FLOAT, false, 12, colBuffer)
             GLES30.glDrawArrays(GLES30.GL_POINTS, 0, count)
 
             GLES30.glDisableVertexAttribArray(0)
