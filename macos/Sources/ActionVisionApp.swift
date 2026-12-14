@@ -368,6 +368,8 @@ final class LidarEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSam
         }
     }
 
+    private var prevCoreMLDepth: [UInt8] = []
+
     private func runCoreMLDepth(pixelBuffer: CVPixelBuffer, outW: Int, outH: Int) -> [UInt8]? {
         guard let model = depthModel else { return nil }
         guard let resized = resizePixelBuffer(pixelBuffer, width: outW, height: outH) else { return nil }
@@ -439,6 +441,12 @@ final class LidarEngine: NSObject, ObservableObject, AVCaptureVideoDataOutputSam
                 }
             }
         }
+        if prevCoreMLDepth.count == res.count {
+            for i in 0..<res.count {
+                res[i] = UInt8((Int(res[i]) * 68 + Int(prevCoreMLDepth[i]) * 32) / 100)
+            }
+        }
+        prevCoreMLDepth = res
         return res
     }
 
