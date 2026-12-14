@@ -97,6 +97,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         effectChipsContainer = findViewById(R.id.effectChipsContainer)
 
         aiEngine = AiDepthAndYolo(this)
+        tvYoloBadge.text = aiEngine.aiStatus
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         rotSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
             ?: sensorManager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)

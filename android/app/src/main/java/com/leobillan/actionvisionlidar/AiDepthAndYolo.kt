@@ -16,6 +16,7 @@ class AiDepthAndYolo(context: Context) {
 
     private var midas: Interpreter? = null
     private var yolo: Interpreter? = null
+    private var prevDepth: FloatArray? = null
     var aiStatus: String = "Loading..."
         private set
 
@@ -132,9 +133,16 @@ class AiDepthAndYolo(context: Context) {
             if (v > mx) mx = v
         }
         val span = max(1e-5f, mx - mn)
+        val prev = prevDepth
         for (i in raw.indices) {
-            raw[i] = ((raw[i] - mn) / span).coerceIn(0f, 1f)
+            val norm = ((raw[i] - mn) / span).coerceIn(0f, 1f)
+            raw[i] = if (prev != null && prev.size == raw.size) {
+                0.65f * norm + 0.35f * prev[i]
+            } else {
+                norm
+            }
         }
+        prevDepth = raw
         return Pair(raw, Pair(w, h))
     }
 
